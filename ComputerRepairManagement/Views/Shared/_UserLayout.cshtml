@@ -1,0 +1,64 @@
+﻿
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - ComputerRepair</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+
+            <a class="navbar-brand"
+               asp-controller="TraCuu"
+               asp-action="Index">
+                ComputerRepair
+            </a>
+
+            <div class="d-flex gap-3">
+
+                <a class="text-white text-decoration-none"
+                   asp-controller="TraCuu"
+                   asp-action="Index">
+                    Trang chủ
+                </a>
+
+                <a class="text-white text-decoration-none"
+                   asp-controller="TraCuu"
+                   asp-action="Index"
+                   asp-fragment="tracuu">
+                    Tra cứu
+                </a>
+
+            </div>
+
+        </div>
+    </nav>
+
+    <main class="container py-4"
+          style="min-height: 80vh;">
+
+        @RenderBody()
+
+    </main>
+
+    <footer class="border-top bg-white text-center py-3">
+        &copy; 2026 - ComputerRepairManagement
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

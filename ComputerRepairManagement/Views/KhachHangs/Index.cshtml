@@ -2,6 +2,7 @@
 @model IEnumerable<KhachHang>
 
 @{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
     ViewData["Title"] = "Quản lý khách hàng";
     var customers = Model?.ToList() ?? new List<KhachHang>();
 }
@@ -121,6 +122,12 @@
     <div class="page-heading">
         <h2 class="mb-0">Quản lý khách hàng</h2>
     </div>
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
 
     <!-- THÊM KHÁCH HÀNG -->
 

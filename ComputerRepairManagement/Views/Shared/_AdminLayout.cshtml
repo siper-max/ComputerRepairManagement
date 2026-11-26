@@ -1,0 +1,80 @@
+﻿
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Admin</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+
+<body class="bg-light">
+
+    <header class="bg-dark text-white p-3">
+
+        <h4 class="mb-0">
+            ComputerRepair - Admin
+        </h4>
+
+    </header>
+
+    <div class="container-fluid">
+
+        <div class="row">
+
+            <aside class="col-md-3 col-lg-2
+                bg-white border-end p-3">
+
+                <h6 class="text-secondary mb-3">
+                    QUẢN TRỊ HỆ THỐNG
+                </h6>
+
+                <div class="nav flex-column gap-2">
+
+                    <a class="btn btn-outline-secondary text-start"
+                       asp-controller="KhachHangs"
+                       asp-action="Index">
+                        Quản lý khách hàng
+                    </a>
+
+                    <a class="btn btn-outline-secondary text-start"
+                       asp-controller="PhieuSuaChuas"
+                       asp-action="Index">
+                        Phiếu sửa chữa
+                    </a>
+
+                    <hr />
+
+                    <a class="btn btn-outline-primary"
+                       asp-controller="TraCuu"
+                       asp-action="Index">
+                        Về trang User
+                    </a>
+
+                </div>
+
+            </aside>
+
+            <main class="col-md-9 col-lg-10 p-4"
+                  style="min-height: 90vh;">
+
+                @RenderBody()
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

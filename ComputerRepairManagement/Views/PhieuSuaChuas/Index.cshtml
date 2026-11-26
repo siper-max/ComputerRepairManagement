@@ -1,0 +1,198 @@
+﻿@using ComputerRepairManagement.Models
+@using ComputerRepairManagement.Models.Database
+@model IEnumerable<PhieuSuaChuaViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý phiếu sửa chữa";
+
+    var khachHangs =
+        ViewBag.KhachHangs as List<KhachHang>
+        ?? new List<KhachHang>();
+}
+
+<h2 class="mb-4">Quản lý phiếu sửa chữa</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h4 class="mb-3">Tạo phiếu tiếp nhận</h4>
+
+        @if (khachHangs.Count == 0)
+        {
+            <div class="alert alert-warning">
+                Hãy thêm khách hàng trước khi tạo phiếu.
+
+                <a asp-controller="KhachHangs"
+                   asp-action="Index">
+                    Thêm khách hàng
+                </a>
+            </div>
+        }
+
+        <form asp-action="TaoPhieu" method="post">
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Khách hàng
+                </label>
+
+                <select name="khachHangId"
+                        class="form-select" required>
+
+                    <option value="">
+                        -- Chọn khách hàng --
+                    </option>
+
+                    @foreach (var k in khachHangs)
+                    {
+                        <option value="@k.Id">
+                            @k.HoTen - @k.SoDienThoai
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Tên thiết bị
+                </label>
+
+                <input name="tenThietBi"
+                       class="form-control"
+                       placeholder="Ví dụ: Laptop Dell"
+                       maxlength="100"
+                       required />
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Mô tả lỗi
+                </label>
+
+                <textarea name="moTaLoi"
+                          class="form-control"
+                          rows="3"
+                          maxlength="500"
+                          required></textarea>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                + Tạo phiếu sửa chữa
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="card shadow-sm">
+
+    <div class="card-body p-4">
+
+        <h4 class="mb-3">Danh sách phiếu sửa chữa</h4>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Khách hàng</th>
+                        <th>Thiết bị</th>
+                        <th>Mô tả lỗi</th>
+                        <th>Ngày nhận</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>@p.MaPhieu</td>
+                            <td>@p.HoTen</td>
+                            <td>@p.TenThietBi</td>
+                            <td>@p.MoTaLoi</td>
+
+                            <td>
+                                @p.NgayTiepNhan.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <td>
+
+                                <form asp-action="CapNhatTrangThai"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@p.Id" />
+
+                                    <select name="trangThai"
+                                            class="form-select mb-2">
+
+                                        @foreach (var s in
+                                            PhieuSuaChuaViewModel.TrangThais)
+                                        {
+                                            <option value="@s"
+                                                    selected="@(s == p.TrangThai)">
+                                                @s
+                                            </option>
+                                        }
+
+                                    </select>
+
+                                    <button type="submit"
+                                            class="btn btn-success btn-sm">
+                                        Cập nhật
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+            @if (!Model.Any())
+            {
+                <p class="text-secondary">
+                    Chưa có phiếu sửa chữa.
+                </p>
+            }
+
+        </div>
+
+    </div>
+
+</div>

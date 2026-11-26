@@ -1,0 +1,111 @@
+﻿@model ComputerRepairManagement.Models.PhieuSuaChuaViewModel
+
+@{
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="bg-primary text-white text-center
+    rounded-3 p-5 mb-4">
+
+    <h1>Dịch vụ sửa chữa máy tính</h1>
+
+    <p class="mb-0">
+        Tiếp nhận và theo dõi tiến độ sửa chữa thiết bị.
+    </p>
+
+</div>
+
+<div class="card shadow-sm mx-auto"
+     id="tracuu"
+     style="max-width: 650px;">
+
+    <div class="card-body p-4">
+
+        <h3 class="text-center mb-4">
+            Tra cứu sửa chữa
+        </h3>
+
+        <form asp-controller="TraCuu"
+              asp-action="Index"
+              method="post">
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Mã phiếu sửa chữa
+                </label>
+
+                <input name="maPhieu"
+                       class="form-control"
+                       placeholder="Nhập mã phiếu sửa chữa"
+                       maxlength="20"
+                       required />
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Số điện thoại
+                </label>
+
+                <input type="tel"
+                       name="soDienThoai"
+                       class="form-control"
+                       placeholder="Nhập số điện thoại"
+                       maxlength="20"
+                       required />
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary w-100">
+
+                Tra cứu
+
+            </button>
+
+        </form>
+
+        @if (Model != null)
+        {
+            <hr />
+
+            <h5 class="mb-3">Kết quả tra cứu</h5>
+
+            <p>
+                Mã phiếu:
+                <strong>@Model.MaPhieu</strong>
+            </p>
+
+            <p>
+                Thiết bị: @Model.TenThietBi
+            </p>
+
+            <p>
+                Ngày tiếp nhận:
+                @Model.NgayTiepNhan.ToString("dd/MM/yyyy")
+            </p>
+
+            <div class="alert alert-info mb-0">
+
+                Trạng thái sửa chữa:
+
+                <strong>@Model.TrangThai</strong>
+
+            </div>
+        }
+        else if (ViewBag.DaTraCuu == true)
+        {
+            <div class="alert alert-warning mt-3">
+
+                Không tìm thấy phiếu sửa chữa.
+                Vui lòng kiểm tra lại thông tin.
+
+            </div>
+        }
+
+    </div>
+
+</div>

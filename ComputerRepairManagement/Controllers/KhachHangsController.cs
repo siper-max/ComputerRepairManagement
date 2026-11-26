@@ -73,20 +73,45 @@ namespace ComputerRepairManagement.Controllers
         }
 
         // Xóa khách hàng
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var khachHang = await _context
-                .Set<KhachHang>().FindAsync(id);
+                .Set<KhachHang>()
+                .FindAsync(id);
 
             if (khachHang == null)
+            {
                 return NotFound();
+            }
 
-            _context.Remove(khachHang);
-            await _context.SaveChangesAsync();
+            var coThietBi = await _context
+                .Set<ThietBi>()
+                .AnyAsync(x => x.KhachHangId == id);
+
+            if (coThietBi)
+            {
+                TempData["Error"] =
+                    "Không thể xóa khách hàng đã có thiết bị.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                _context.Remove(khachHang);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Error"] =
+                    "Không thể xóa vì dữ liệu đang được sử dụng.";
+            }
 
             return RedirectToAction(nameof(Index));
         }
+
     }
 }

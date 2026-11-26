@@ -16,4 +16,6 @@ public partial class KhachHang
     public string? DiaChi { get; set; }
 
     public DateTime NgayTao { get; set; }
+
+    public virtual ICollection<ThietBi> ThietBis { get; set; } = new List<ThietBi>();
 }
