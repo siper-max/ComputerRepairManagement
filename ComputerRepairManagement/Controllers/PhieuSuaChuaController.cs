@@ -17,15 +17,9 @@ namespace ComputerRepairManagement.Controllers
             _context = context;
         }
 
-        // Hien thi danh sach phieu sua chua
+        // Hiển thị danh sách phiếu sửa chữa
         public async Task<IActionResult> Index()
         {
-            ViewBag.KhachHangs = await _context
-                .Set<KhachHang>()
-                .AsNoTracking()
-                .OrderBy(k => k.HoTen)
-                .ToListAsync();
-
             var danhSach = await
                 (from p in _context.Set<PhieuSuaChua>()
                  join t in _context.Set<ThietBi>()
@@ -47,29 +41,70 @@ namespace ComputerRepairManagement.Controllers
             return View(danhSach);
         }
 
-        // Tao phieu sua chua
+        // API lấy danh sách thiết bị của khách hàng
+        [HttpGet]
+        public async Task<IActionResult> LayThietBi(
+            int khachHangId)
+        {
+            if (khachHangId <= 0)
+            {
+                return BadRequest();
+            }
+
+            var danhSach = await _context
+                .Set<ThietBi>()
+                .AsNoTracking()
+                .Where(t => t.KhachHangId == khachHangId)
+                .OrderByDescending(t => t.Id)
+                .Select(t => new
+                {
+                    id = t.Id,
+                    tenThietBi = t.TenThietBi
+                })
+                .ToListAsync();
+
+            return Json(danhSach);
+        }
+
+        // Tạo phiếu sửa chữa
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> TaoPhieu(
             int khachHangId,
+            int? thietBiId,
             string? tenThietBi,
             string? moTaLoi)
         {
             tenThietBi = tenThietBi?.Trim();
             moTaLoi = moTaLoi?.Trim();
 
+            // Kiểm tra thông tin chung
             if (!ModelState.IsValid ||
-                string.IsNullOrWhiteSpace(tenThietBi) ||
+                khachHangId <= 0 ||
                 string.IsNullOrWhiteSpace(moTaLoi) ||
-                tenThietBi.Length > 100 ||
                 moTaLoi.Length > 500)
             {
                 TempData["Error"] =
-                    "Vui lòng nhập thông tin hợp lệ.";
+                    "Vui lòng chọn khách hàng và nhập mô tả lỗi hợp lệ.";
 
                 return RedirectToAction(nameof(Index));
             }
 
+            bool dungThietBiCu = thietBiId.HasValue &&
+                                 thietBiId.Value > 0;
+
+            // Kiểm tra tên nếu thêm thiết bị mới
+            if (!dungThietBiCu &&
+                (string.IsNullOrWhiteSpace(tenThietBi) ||
+                 tenThietBi.Length > 100))
+            {
+                TempData["Error"] =
+                    "Vui lòng nhập tên thiết bị hợp lệ.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Kiểm tra khách hàng
             var khachHang = await _context
                 .Set<KhachHang>()
                 .FindAsync(khachHangId);
@@ -86,19 +121,47 @@ namespace ComputerRepairManagement.Controllers
                 await _context.Database
                     .BeginTransactionAsync();
 
-            var thietBi = new ThietBi
+            int idThietBi;
+
+            // Trường hợp sử dụng thiết bị cũ
+            if (dungThietBiCu)
             {
-                KhachHangId = khachHangId,
-                TenThietBi = tenThietBi,
-                NgayTao = DateTime.Now
-            };
+                var thietBiCu = await _context
+                    .Set<ThietBi>()
+                    .FirstOrDefaultAsync(t =>
+                        t.Id == thietBiId.Value &&
+                        t.KhachHangId == khachHangId);
 
-            _context.Add(thietBi);
-            await _context.SaveChangesAsync();
+                if (thietBiCu == null)
+                {
+                    TempData["Error"] =
+                        "Thiết bị không thuộc khách hàng đã chọn.";
 
+                    return RedirectToAction(nameof(Index));
+                }
+
+                idThietBi = thietBiCu.Id;
+            }
+            // Trường hợp thêm thiết bị mới
+            else
+            {
+                var thietBiMoi = new ThietBi
+                {
+                    KhachHangId = khachHangId,
+                    TenThietBi = tenThietBi!,
+                    NgayTao = DateTime.Now
+                };
+
+                _context.Add(thietBiMoi);
+                await _context.SaveChangesAsync();
+
+                idThietBi = thietBiMoi.Id;
+            }
+
+            // Tạo phiếu sửa chữa
             var phieu = new PhieuSuaChua
             {
-                ThietBiId = thietBi.Id,
+                ThietBiId = idThietBi,
 
                 MaPhieu = "SC-" +
                     Guid.NewGuid().ToString("N")
@@ -121,7 +184,7 @@ namespace ComputerRepairManagement.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Cap nhat trang thai
+        // Cập nhật trạng thái
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CapNhatTrangThai(

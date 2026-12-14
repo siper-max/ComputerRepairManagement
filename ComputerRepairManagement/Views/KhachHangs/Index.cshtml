@@ -182,6 +182,38 @@
 
     <!-- DANH SÁCH KHÁCH HÀNG -->
 
+    <form asp-controller="KhachHangs"
+          asp-action="Index"
+          method="get"
+          class="row g-2 mb-3">
+
+        <div class="col-md-8">
+            <input type="text"
+                   name="searchString"
+                   value="@ViewBag.SearchString"
+                   class="form-control"
+                   placeholder="Nhập họ tên hoặc số điện thoại..." />
+        </div>
+
+        <div class="col-md-auto">
+            <button type="submit"
+                    class="btn btn-primary">
+                Tìm kiếm
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Làm mới
+            </a>
+        </div>
+
+    </form>
+
+    <p class="text-muted">
+        Tìm thấy @ViewBag.TotalRecords khách hàng
+    </p>
+
+
     <div class="customer-list">
 
         <div class="customer-list-heading">
@@ -191,7 +223,7 @@
             </h4>
 
             <span class="customer-count">
-                Tổng số: @customers.Count khách hàng
+                Hiển thị @customers.Count / @ViewBag.TotalRecords khách hàng
             </span>
 
         </div>
@@ -216,7 +248,7 @@
                         <tr>
                             <td colspan="4"
                                 class="empty-message">
-                                Chưa có khách hàng.
+                                Không tìm thấy khách hàng phù hợp.
                             </td>
                         </tr>
                     }
@@ -337,6 +369,63 @@
             </table>
 
         </div>
+
+        @{
+            int currentPage = ViewBag.CurrentPage ?? 1;
+            int totalPages = ViewBag.TotalPages ?? 1;
+        }
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+
+            <span class="text-muted">
+                Trang @currentPage / @totalPages
+            </span>
+
+            <div class="btn-group">
+
+                @if (currentPage > 1)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="1"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+                        Đầu
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage - 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+                        Trước
+                    </a>
+                }
+
+                <button type="button"
+                        class="btn btn-primary"
+                        disabled>
+                    @currentPage
+                </button>
+
+                @if (currentPage < totalPages)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage + 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+                        Sau
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@totalPages"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+                        Cuối
+                    </a>
+                }
+
+            </div>
+        </div>
+
 
     </div>
 
