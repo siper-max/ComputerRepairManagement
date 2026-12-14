@@ -1,0 +1,628 @@
+﻿@using ComputerRepairManagement.Models.Database
+@using System.Globalization
+@model IEnumerable<LinhKien>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý linh kiện";
+
+    var linhKiens = Model.ToList();
+
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+
+    var cultureVN = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<style>
+    .stat-card {
+        background: white;
+        border: 1px solid #e0e3e8;
+        border-radius: 12px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-size: 14px;
+    }
+
+    .stat-value {
+        font-size: 30px;
+        font-weight: 700;
+        margin-top: 8px;
+    }
+
+    .inventory-card {
+        border: 1px solid #e0e3e8;
+        border-radius: 12px;
+    }
+
+    .inventory-table th {
+        white-space: nowrap;
+    }
+
+    .edit-row[hidden] {
+        display: none !important;
+    }
+
+    .edit-box {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 20px;
+    }
+</style>
+
+<h2 class="mb-4">Quản lý linh kiện</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<!-- THỐNG KÊ KHO -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="stat-card">
+
+            <div class="stat-label">
+                Tổng loại linh kiện
+            </div>
+
+            <div class="stat-value text-primary">
+                @ViewBag.TongLinhKien
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+
+            <div class="stat-label">
+                Tổng số lượng tồn kho
+            </div>
+
+            <div class="stat-value text-success">
+                @ViewBag.TongTonKho
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+
+            <div class="stat-label">
+                Linh kiện sắp hết hoặc hết hàng
+            </div>
+
+            <div class="stat-value text-warning">
+                @ViewBag.SapHetHang
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- THÊM LINH KIỆN -->
+
+<div class="card inventory-card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h4 class="mb-3">
+            Thêm linh kiện mới
+        </h4>
+
+        <form asp-action="Save" method="post">
+
+            <input type="hidden"
+                   name="Id"
+                   value="0" />
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Mã linh kiện
+                    </label>
+
+                    <input name="MaLinhKien"
+                           class="form-control"
+                           placeholder="Ví dụ: LK009"
+                           maxlength="20"
+                           required />
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Tên linh kiện
+                    </label>
+
+                    <input name="TenLinhKien"
+                           class="form-control"
+                           placeholder="Nhập tên linh kiện"
+                           maxlength="150"
+                           required />
+
+                </div>
+
+                <div class="col-md-4 mb-3">
+
+                    <label class="form-label">
+                        Hãng sản xuất
+                    </label>
+
+                    <input name="HangSanXuat"
+                           class="form-control"
+                           placeholder="Ví dụ: Kingston"
+                           maxlength="100" />
+
+                </div>
+
+                <div class="col-md-4 mb-3">
+
+                    <label class="form-label">
+                        Đơn giá (VNĐ)
+                    </label>
+
+                    <input type="number"
+                           name="DonGia"
+                           class="form-control"
+                           min="0"
+                           max="9999999999999999.99"
+                           step="0.01"
+                           required />
+
+                </div>
+
+                <div class="col-md-4 mb-3">
+
+                    <label class="form-label">
+                        Số lượng tồn
+                    </label>
+
+                    <input type="number"
+                           name="SoLuongTon"
+                           class="form-control"
+                           min="0"
+                           max="2147483647"
+                           step="1"
+                           value="0"
+                           required />
+
+                </div>
+
+                <div class="col-12 mb-3">
+
+                    <label class="form-label">
+                        Mô tả
+                    </label>
+
+                    <textarea name="MoTa"
+                              class="form-control"
+                              rows="2"
+                              maxlength="500"
+                              placeholder="Thông tin bổ sung"></textarea>
+
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                + Thêm linh kiện
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- DANH SÁCH LINH KIỆN -->
+
+<div class="card inventory-card shadow-sm">
+
+    <div class="card-body p-4">
+
+        <h4 class="mb-3">
+            Danh sách linh kiện
+        </h4>
+
+        <!-- TÌM KIẾM -->
+
+        <form asp-action="Index"
+              method="get"
+              class="row g-2 mb-3">
+
+            <div class="col-md-8">
+
+                <input name="searchString"
+                       value="@ViewBag.SearchString"
+                       class="form-control"
+                       placeholder="Tìm mã, tên hoặc hãng sản xuất..." />
+
+            </div>
+
+            <div class="col-md-auto">
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Tìm kiếm
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Làm mới
+                </a>
+
+            </div>
+
+        </form>
+
+        <p class="text-muted">
+            Hiển thị @linhKiens.Count /
+            @ViewBag.TotalRecords linh kiện
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                align-middle inventory-table">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Mã linh kiện</th>
+                        <th>Tên linh kiện</th>
+                        <th>Hãng sản xuất</th>
+                        <th>Đơn giá</th>
+                        <th>Tồn kho</th>
+                        <th>Tình trạng kho</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (linhKiens.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-4">
+                                Không tìm thấy linh kiện phù hợp.
+                            </td>
+                        </tr>
+                    }
+
+                    @foreach (var item in linhKiens)
+                    {
+                        <tr>
+
+                            <td>
+                                <strong>@item.MaLinhKien</strong>
+                            </td>
+
+                            <td>@item.TenLinhKien</td>
+
+                            <td>@item.HangSanXuat</td>
+
+                            <td class="text-nowrap">
+                                @item.DonGia.ToString("N2", cultureVN) đ
+                            </td>
+
+                            <td>@item.SoLuongTon</td>
+
+                            <td>
+
+                                @if (item.SoLuongTon == 0)
+                                {
+                                    <span class="badge bg-danger">
+                                        Hết hàng
+                                    </span>
+                                }
+                                else if (item.SoLuongTon <= 5)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Sắp hết
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">
+                                        Còn hàng
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                @if (item.HoatDong)
+                                {
+                                    <span class="badge bg-primary">
+                                        Hoạt động
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        Ngừng sử dụng
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <button type="button"
+                                            class="btn btn-warning btn-sm"
+                                            onclick="toggleEdit(@item.Id)">
+                                        Sửa
+                                    </button>
+
+                                    <form asp-action="DoiTrangThai"
+                                          method="post"
+                                          onsubmit="return confirm('Bạn có muốn thay đổi trạng thái linh kiện này không?');">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@item.Id" />
+
+                                        @if (item.HoatDong)
+                                        {
+                                            <button type="submit"
+                                                    class="btn btn-outline-danger btn-sm">
+                                                Ngừng
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit"
+                                                    class="btn btn-outline-success btn-sm">
+                                                Kích hoạt
+                                            </button>
+                                        }
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- FORM CHỈNH SỬA -->
+
+                        <tr id="edit-@item.Id"
+                            class="edit-row"
+                            hidden>
+
+                            <td colspan="8">
+
+                                <div class="edit-box">
+
+                                    <h5 class="mb-3">
+                                        Chỉnh sửa linh kiện
+                                    </h5>
+
+                                    <form asp-action="Save"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="Id"
+                                               value="@item.Id" />
+
+                                        <div class="row">
+
+                                            <div class="col-md-6 mb-3">
+
+                                                <label class="form-label">
+                                                    Mã linh kiện
+                                                </label>
+
+                                                <input name="MaLinhKien"
+                                                       value="@item.MaLinhKien"
+                                                       class="form-control"
+                                                       maxlength="20"
+                                                       required />
+
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+
+                                                <label class="form-label">
+                                                    Tên linh kiện
+                                                </label>
+
+                                                <input name="TenLinhKien"
+                                                       value="@item.TenLinhKien"
+                                                       class="form-control"
+                                                       maxlength="150"
+                                                       required />
+
+                                            </div>
+
+                                            <div class="col-md-4 mb-3">
+
+                                                <label class="form-label">
+                                                    Hãng sản xuất
+                                                </label>
+
+                                                <input name="HangSanXuat"
+                                                       value="@item.HangSanXuat"
+                                                       class="form-control"
+                                                       maxlength="100" />
+
+                                            </div>
+
+                                            <div class="col-md-4 mb-3">
+
+                                                <label class="form-label">
+                                                    Đơn giá (VNĐ)
+                                                </label>
+
+                                                <input type="number"
+                                                       name="DonGia"
+                                                       value="@item.DonGia.ToString(CultureInfo.InvariantCulture)"
+                                                       class="form-control"
+                                                       min="0"
+                                                       max="9999999999999999.99"
+                                                       step="0.01"
+                                                       required />
+
+                                            </div>
+
+                                            <div class="col-md-4 mb-3">
+
+                                                <label class="form-label">
+                                                    Số lượng tồn
+                                                </label>
+
+                                                <input type="number"
+                                                       name="SoLuongTon"
+                                                       value="@item.SoLuongTon"
+                                                       class="form-control"
+                                                       min="0"
+                                                       max="2147483647"
+                                                       step="1"
+                                                       required />
+
+                                            </div>
+
+                                            <div class="col-12 mb-3">
+
+                                                <label class="form-label">
+                                                    Mô tả
+                                                </label>
+
+                                                <textarea name="MoTa"
+                                                          class="form-control"
+                                                          maxlength="500"
+                                                          rows="2">@item.MoTa</textarea>
+
+                                            </div>
+
+                                        </div>
+
+                                        <button type="submit"
+                                                class="btn btn-success btn-sm">
+                                            Lưu chỉnh sửa
+                                        </button>
+
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm"
+                                                onclick="toggleEdit(@item.Id)">
+                                            Hủy
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PHÂN TRANG -->
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mt-3">
+
+            <span class="text-muted">
+                Trang @currentPage / @totalPages
+            </span>
+
+            <div class="btn-group">
+
+                @if (currentPage > 1)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="1"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+                        Đầu
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage - 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+                        Trước
+                    </a>
+                }
+
+                <button type="button"
+                        class="btn btn-primary"
+                        disabled>
+                    @currentPage
+                </button>
+
+                @if (currentPage < totalPages)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage + 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+                        Sau
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@totalPages"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+                        Cuối
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    function toggleEdit(id) {
+
+        const row =
+            document.getElementById("edit-" + id);
+
+        row.hidden = !row.hidden;
+
+    }
+
+</script>
