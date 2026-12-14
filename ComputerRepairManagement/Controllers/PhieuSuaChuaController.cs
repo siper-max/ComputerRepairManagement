@@ -4,9 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using ComputerRepairManagement.Data;
 using ComputerRepairManagement.Models;
 using ComputerRepairManagement.Models.Database;
-
+using Microsoft.AspNetCore.Authorization;
 namespace ComputerRepairManagement.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class PhieuSuaChuasController : Controller
     {
         private readonly ApplicationDbContext _context;

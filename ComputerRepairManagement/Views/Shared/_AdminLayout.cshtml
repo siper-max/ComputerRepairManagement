@@ -1,7 +1,9 @@
 ﻿
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
+
     <meta charset="utf-8" />
 
     <meta name="viewport"
@@ -11,15 +13,44 @@
 
     <link rel="stylesheet"
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
 </head>
 
 <body class="bg-light">
 
     <header class="bg-dark text-white p-3">
 
-        <h4 class="mb-0">
-            ComputerRepair - Admin
-        </h4>
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3">
+
+            <h4 class="mb-0">
+                ComputerRepair - Admin
+            </h4>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="d-flex align-items-center gap-3">
+
+                    <span>
+                        Xin chào, @User.Identity.Name
+                    </span>
+
+                    <form asp-controller="TaiKhoans"
+                          asp-action="DangXuat"
+                          method="post"
+                          class="m-0">
+
+                        <button type="submit"
+                                class="btn btn-outline-light btn-sm">
+                            Đăng xuất
+                        </button>
+
+                    </form>
+
+                </div>
+            }
+
+        </div>
 
     </header>
 
@@ -39,13 +70,17 @@
                     <a class="btn btn-outline-secondary text-start"
                        asp-controller="KhachHangs"
                        asp-action="Index">
+
                         Quản lý khách hàng
+
                     </a>
 
                     <a class="btn btn-outline-secondary text-start"
                        asp-controller="PhieuSuaChuas"
                        asp-action="Index">
+
                         Phiếu sửa chữa
+
                     </a>
 
                     <hr />
@@ -53,7 +88,9 @@
                     <a class="btn btn-outline-primary"
                        asp-controller="TraCuu"
                        asp-action="Index">
+
                         Về trang User
+
                     </a>
 
                 </div>
@@ -77,4 +114,5 @@
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>
+
 </html>

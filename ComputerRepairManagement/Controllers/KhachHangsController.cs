@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ComputerRepairManagement.Data;
 using ComputerRepairManagement.Models.Database;
-
+using Microsoft.AspNetCore.Authorization;
 namespace ComputerRepairManagement.Controllers
+
 {
+    [Authorize(Roles = "Admin")]
     public class KhachHangsController : Controller
     {
         private readonly ApplicationDbContext _context;
