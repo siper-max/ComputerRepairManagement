@@ -27,5 +27,19 @@ public partial class PhieuSuaChua
 
     public string? GhiChuAdmin { get; set; }
 
+    public int? TaiKhoanId { get; set; }
+
+    public bool DaThanhToan { get; set; }
+
+    public DateTime? NgayThanhToan { get; set; }
+
+    public string? PhuongThucThanhToan { get; set; }
+
+    public DateTime? NgayTraMay { get; set; }
+
+    public virtual ICollection<BaoGia> BaoGia { get; set; } = new List<BaoGia>();
+
+    public virtual TaiKhoan? TaiKhoan { get; set; }
+
     public virtual ThietBi ThietBi { get; set; } = null!;
 }
