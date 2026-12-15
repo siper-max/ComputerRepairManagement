@@ -1,4 +1,5 @@
-﻿
+﻿using System.Security.Cryptography;
+using System.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -423,5 +424,262 @@ namespace ComputerRepairManagement.Controllers
                 nameof(ChiTiet),
                 new { id });
         }
+
+        // Phát hành báo giá và tạo đường dẫn xác nhận
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GuiBaoGia(
+            int id,
+            string? hinhThucLienHe,
+            string? noiDungLienHe)
+        {
+            IActionResult BaoLoi(string message)
+            {
+                TempData["Error"] = message;
+
+                return RedirectToAction(
+                    nameof(ChiTiet), new { id });
+            }
+
+            string[] hinhThucs =
+            {
+        "Điện thoại",
+        "Email",
+        "Zalo",
+        "Trực tiếp"
+    };
+
+            noiDungLienHe = noiDungLienHe?.Trim();
+
+            if (!hinhThucs.Contains(hinhThucLienHe) ||
+                string.IsNullOrWhiteSpace(noiDungLienHe) ||
+                noiDungLienHe.Length > 1000)
+            {
+                return BaoLoi(
+                    "Thông tin liên hệ không hợp lệ.");
+            }
+
+            try
+            {
+                await using var transaction =
+                    await _context.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable);
+
+                var baoGia = await _context
+                    .Set<BaoGia>()
+                    .Include(x => x.ChiTietBaoGia)
+                    .FirstOrDefaultAsync(x => x.Id == id);
+
+                if (baoGia == null)
+                {
+                    return NotFound();
+                }
+
+                if (baoGia.TrangThai != "Nháp")
+                {
+                    return BaoLoi(
+                        "Chỉ được phát hành báo giá nháp.");
+                }
+
+                if (!baoGia.ChiTietBaoGia.Any())
+                {
+                    return BaoLoi(
+                        "Báo giá chưa có hạng mục chi phí.");
+                }
+
+                var phieu = await _context
+                    .Set<PhieuSuaChua>()
+                    .FindAsync(baoGia.PhieuSuaChuaId);
+
+                if (phieu == null ||
+                    phieu.TrangThai != "Đang kiểm tra")
+                {
+                    return BaoLoi(
+                        "Phiếu chưa ở trạng thái đang kiểm tra.");
+                }
+
+                // Tạo mã xác nhận ngẫu nhiên 256 bit
+                byte[] maGoc =
+                    RandomNumberGenerator.GetBytes(32);
+
+                string token =
+                    Convert.ToHexString(maGoc);
+
+                string? link = Url.Action(
+                    "Index",
+                    "XacNhanBaoGia",
+                    new
+                    {
+                        id = baoGia.Id,
+                        token = token
+                    });
+
+                if (string.IsNullOrEmpty(link))
+                {
+                    return BaoLoi(
+                        "Không thể tạo đường dẫn xác nhận.");
+                }
+
+                // Chỉ lưu hash, không lưu mã gốc
+                baoGia.MaXacNhanHash =
+                    SHA256.HashData(maGoc);
+
+                baoGia.HanXacNhan =
+                    DateTime.UtcNow.AddHours(48);
+
+                baoGia.NgayGui = DateTime.Now;
+                baoGia.HinhThucLienHe = hinhThucLienHe;
+                baoGia.NoiDungLienHe = noiDungLienHe;
+                baoGia.TrangThai = "Chờ xác nhận";
+
+                phieu.TrangThai = "Chờ xác nhận";
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                TempData["LinkXacNhan"] = link;
+
+                TempData["Success"] =
+                    "Đã phát hành báo giá. " +
+                    "Hãy sao chép đường dẫn gửi khách hàng.";
+
+                return RedirectToAction(
+                    nameof(ChiTiet), new { id });
+            }
+            catch (Exception ex) when (
+                ex is DbUpdateException ||
+                ex is System.Data.Common.DbException)
+            {
+                return BaoLoi(
+                    "Không thể phát hành báo giá. Vui lòng thử lại.");
+            }
+        }
+
+
+        // Admin ghi nhận phản hồi từ khách hàng
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GhiNhanPhanHoi(
+            int id,
+            string? quyetDinh,
+            string? phanHoi,
+            bool daXacMinh)
+        {
+            if (!daXacMinh)
+            {
+                TempData["Error"] =
+                    "Bạn phải xác nhận đã trao đổi với khách hàng.";
+
+                return RedirectToAction(
+                    nameof(ChiTiet), new { id });
+            }
+
+            try
+            {
+                string? loi = await BaoGiaWorkflow.XacNhanAsync(
+                    _context,
+                    id,
+                    token: null,
+                    xacNhanQuaAdmin: true,
+                    quyetDinh: quyetDinh,
+                    phanHoi: phanHoi);
+
+                if (loi != null)
+                {
+                    TempData["Error"] = loi;
+                }
+                else
+                {
+                    TempData["Success"] =
+                        "Đã ghi nhận phản hồi của khách hàng.";
+                }
+            }
+            catch (Exception ex) when (
+                ex is DbUpdateException ||
+                ex is System.Data.Common.DbException)
+            {
+                TempData["Error"] =
+                    "Không thể lưu phản hồi. Vui lòng thử lại.";
+            }
+
+            return RedirectToAction(
+                nameof(ChiTiet), new { id });
+        }
+
+
+
+        // Kết thúc báo giá đã hết hạn
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> KetThucBaoGiaHetHan(
+            int id)
+        {
+            try
+            {
+                await using var transaction =
+                    await _context.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable);
+
+                var baoGia = await _context
+                    .Set<BaoGia>()
+                    .FindAsync(id);
+
+                if (baoGia == null)
+                {
+                    return NotFound();
+                }
+
+                if (baoGia.TrangThai != "Chờ xác nhận" ||
+                    !baoGia.HanXacNhan.HasValue ||
+                    baoGia.HanXacNhan.Value > DateTime.UtcNow)
+                {
+                    TempData["Error"] =
+                        "Báo giá chưa hết hạn.";
+
+                    return RedirectToAction(
+                        nameof(ChiTiet), new { id });
+                }
+
+                var phieu = await _context
+                    .Set<PhieuSuaChua>()
+                    .FindAsync(baoGia.PhieuSuaChuaId);
+
+                if (phieu == null ||
+                    phieu.TrangThai != "Chờ xác nhận")
+                {
+                    TempData["Error"] =
+                        "Trạng thái phiếu không hợp lệ.";
+
+                    return RedirectToAction(
+                        nameof(ChiTiet), new { id });
+                }
+
+                baoGia.TrangThai = "Hết hạn";
+                baoGia.MaXacNhanHash = null;
+
+                phieu.TrangThai = "Đang kiểm tra";
+                phieu.ChiPhiDuKien = null;
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                TempData["Success"] =
+                    "Đã kết thúc báo giá hết hạn. " +
+                    "Có thể lập báo giá mới.";
+            }
+            catch (Exception ex) when (
+                ex is DbUpdateException ||
+                ex is System.Data.Common.DbException)
+            {
+                TempData["Error"] =
+                    "Không thể cập nhật báo giá.";
+            }
+
+            return RedirectToAction(
+                nameof(ChiTiet), new { id });
+        }
+
     }
 }
