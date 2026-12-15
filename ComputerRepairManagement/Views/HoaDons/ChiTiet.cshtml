@@ -1,0 +1,367 @@
+﻿@using ComputerRepairManagement.Models.Database
+@using System.Globalization
+@model HoaDon
+
+@{
+    Layout = null;
+
+    var baoGia = (BaoGia)ViewBag.BaoGia;
+
+    var cultureVN =
+        CultureInfo.GetCultureInfo("vi-VN");
+
+    decimal tongBaoGia = baoGia.ChiTietBaoGia
+        .Sum(x => x.SoLuong * x.DonGia);
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>Hóa đơn @Model.MaHoaDon</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+
+            body {
+                background: #f1f3f5;
+                font-family: Arial, sans-serif;
+                color: #212529;
+            }
+
+            .invoice {
+                max-width: 850px;
+                margin: 30px auto;
+                padding: 40px;
+                background: white;
+                border: 1px solid #dee2e6;
+                border-radius: 10px;
+            }
+
+            .invoice-header {
+                text-align: center;
+                border-bottom: 2px solid #212529;
+                padding-bottom: 20px;
+                margin-bottom: 25px;
+            }
+
+            .store-name {
+                font-size: 28px;
+                font-weight: bold;
+                color: #164a91;
+            }
+
+            .invoice-title {
+                font-size: 25px;
+                font-weight: bold;
+                margin-top: 20px;
+            }
+
+            .invoice-total {
+                font-size: 25px;
+                font-weight: bold;
+                color: #164a91;
+            }
+
+            .signature {
+                min-height: 130px;
+                text-align: center;
+            }
+
+            @@media print {
+
+                @@page {
+                    size: A4;
+                    margin: 15mm;
+                }
+
+                body {
+                    background: white;
+                }
+
+                .no-print {
+                    display: none !important;
+                }
+
+                .invoice {
+                    max-width: none;
+                    margin: 0;
+                    padding: 0;
+                    border: none;
+                    border-radius: 0;
+                }
+
+                tr {
+                    break-inside: avoid;
+                }
+
+                .signature {
+                    break-inside: avoid;
+                }
+            }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="no-print text-center mt-4">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Success"]
+                </div>
+            }
+
+            <button type="button"
+                    class="btn btn-primary"
+                    onclick="window.print()">
+
+                In hóa đơn
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+
+                Danh sách hóa đơn
+
+            </a>
+
+            <a asp-controller="PhieuSuaChuas"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                Về danh sách phiếu
+
+            </a>
+
+        </div>
+
+        <div class="invoice">
+
+            <div class="invoice-header">
+
+                <div class="store-name">
+                    COMPUTER REPAIR
+                </div>
+
+                <p class="text-muted mb-2">
+                    Hệ thống quản lý sửa chữa máy tính
+                </p>
+
+                <div class="invoice-title">
+                    HÓA ĐƠN SỬA CHỮA
+                </div>
+
+                <div class="mt-2">
+                    Số hóa đơn: @Model.MaHoaDon
+                </div>
+
+                <div>
+                    Ngày lập:
+                    @Model.NgayLap.ToString("dd/MM/yyyy HH:mm")
+                </div>
+
+            </div>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+                    <strong>Khách hàng:</strong>
+                    @Model.HoTenKhachHang
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Số điện thoại:</strong>
+                    @Model.SoDienThoai
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Thiết bị:</strong>
+                    @Model.TenThietBi
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Mã phiếu:</strong>
+                    @Model.PhieuSuaChua.MaPhieu
+                </div>
+
+            </div>
+
+            <table class="table table-bordered align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>STT</th>
+                        <th>Hạng mục</th>
+                        <th>SL</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @{
+                        int stt = 1;
+                    }
+
+                    @foreach (var item in baoGia.ChiTietBaoGia
+                        .Where(x => x.SoLuongThucTe > 0)
+                        .OrderBy(x => x.Id))
+                    {
+                        <tr>
+
+                            <td>@(stt++)</td>
+
+                            <td>@item.TenHangMuc</td>
+
+                            <td>@item.SoLuongThucTe</td>
+
+                            <td class="text-end">
+
+                                @item.DonGia.ToString(
+                                    "N2", cultureVN)
+
+                            </td>
+
+                            <td class="text-end">
+
+                                @((item.SoLuongThucTe * item.DonGia)
+                                    .ToString("N2", cultureVN))
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (Model.TongTien == 0)
+                    {
+                        <tr>
+                            <td colspan="5"
+                                class="text-center">
+                                Miễn phí sửa chữa
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+            <p class="text-end text-muted small">
+                Đơn vị tính: VNĐ
+            </p>
+
+            <div class="mt-4">
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <span>Chi phí dự kiến:</span>
+
+                    <strong>
+                        @tongBaoGia.ToString("N2", cultureVN) đ
+                    </strong>
+
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <span>Chi phí giảm:</span>
+
+                    <strong>
+
+                        @((tongBaoGia - Model.TongTien)
+                            .ToString("N2", cultureVN)) đ
+
+                    </strong>
+
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between">
+
+                    <strong class="fs-5">Tổng tiền:</strong>
+
+                    <span class="invoice-total">
+
+                        @Model.TongTien.ToString(
+                            "N2", cultureVN) đ
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="text-center text-success fw-bold mt-4">
+
+                ĐÃ THANH TOÁN - ĐÃ TRẢ MÁY
+
+            </div>
+
+            <div class="row mt-5">
+
+                <div class="col-6 signature">
+
+                    <strong>Khách hàng</strong>
+
+                    <div class="small text-muted">
+                        (Ký và ghi rõ họ tên)
+                    </div>
+
+                </div>
+
+                <div class="col-6 signature">
+
+                    <strong>Người lập hóa đơn</strong>
+
+                    <div class="small text-muted">
+                        (Ký và ghi rõ họ tên)
+                    </div>
+
+                    <div class="mt-5">
+                        @Model.TaiKhoan.HoTen
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <p class="text-center fst-italic mb-1">
+
+                Cảm ơn quý khách đã sử dụng dịch vụ!
+
+            </p>
+
+            <p class="small text-center text-muted">
+
+                Phiếu thu nội bộ, không phải hóa đơn GTGT.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

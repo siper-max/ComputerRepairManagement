@@ -447,6 +447,32 @@
                                     </a>
                                 }
 
+                                
+                                @if (p.TrangThai == "Đã hoàn thành")
+                                {
+                                    <a asp-controller="HoaDons"
+                                       asp-action="LapHoaDon"
+                                       asp-route-phieuSuaChuaId="@p.Id"
+                                       class="btn btn-primary btn-sm mt-1 text-nowrap">
+
+                                        Lập hóa đơn
+
+                                    </a>
+                                }
+
+                                @if (p.TrangThai == "Đã trả máy")
+                                {
+                                    <a asp-controller="HoaDons"
+                                       asp-action="Index"
+                                       asp-route-searchString="@p.MaPhieu"
+                                       class="btn btn-outline-success btn-sm mt-1 text-nowrap">
+
+                                        Xem hóa đơn
+
+                                    </a>
+                                }
+
+
 
                             </td>
 

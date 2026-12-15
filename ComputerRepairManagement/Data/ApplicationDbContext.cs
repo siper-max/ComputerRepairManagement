@@ -161,6 +161,53 @@ public partial class ApplicationDbContext : DbContext
         .Property(x => x.SoLuongTon)
         .IsConcurrencyToken();
 
+
+        modelBuilder.Entity<HoaDon>(entity =>
+        {
+            entity.ToTable("HoaDons");
+
+            entity.HasKey(e => e.Id);
+
+            entity.HasIndex(e => e.MaHoaDon)
+                .IsUnique();
+
+            entity.HasIndex(e => e.PhieuSuaChuaId)
+                .IsUnique();
+
+            entity.Property(e => e.MaHoaDon)
+                .IsRequired()
+                .HasMaxLength(30);
+
+            entity.Property(e => e.HoTenKhachHang)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(e => e.SoDienThoai)
+                .IsRequired()
+                .HasMaxLength(20);
+
+            entity.Property(e => e.TenThietBi)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(e => e.TongTien)
+                .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.NgayLap)
+                .HasDefaultValueSql("SYSDATETIME()");
+
+            entity.HasOne(e => e.PhieuSuaChua)
+                .WithOne()
+                .HasForeignKey<HoaDon>(e => e.PhieuSuaChuaId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
+
+            entity.HasOne(e => e.TaiKhoan)
+                .WithMany()
+                .HasForeignKey(e => e.TaiKhoanId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
+        });
+
+
         OnModelCreatingPartial(modelBuilder);
     }
 
