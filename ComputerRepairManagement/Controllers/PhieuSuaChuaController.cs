@@ -185,45 +185,47 @@ namespace ComputerRepairManagement.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Cập nhật trạng thái
+
+        // Cập nhật trạng thái tiếp nhận và kiểm tra
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CapNhatTrangThai(
             int id, string trangThai)
         {
-            if (!PhieuSuaChuaViewModel.TrangThais
-                .Contains(trangThai))
+            if (trangThai != "Mới tiếp nhận" &&
+                trangThai != "Đang kiểm tra")
             {
-                return BadRequest();
+                TempData["Error"] =
+                    "Trạng thái này phải được cập nhật " +
+                    "thông qua quy trình sửa chữa.";
+
+                return RedirectToAction(nameof(Index));
             }
 
-            var phieu = await _context
+            int affected = await _context
                 .Set<PhieuSuaChua>()
-                .FindAsync(id);
+                .Where(p =>
+                    p.Id == id &&
+                    (p.TrangThai == "Mới tiếp nhận" ||
+                     p.TrangThai == "Đang kiểm tra"))
+                .ExecuteUpdateAsync(setters =>
+                    setters.SetProperty(
+                        p => p.TrangThai,
+                        trangThai));
 
-            if (phieu == null)
+            if (affected == 0)
             {
-                return NotFound();
-            }
-
-            phieu.TrangThai = trangThai;
-
-            if (trangThai == "Đã hoàn thành" ||
-                trangThai == "Đã trả máy")
-            {
-                phieu.NgayHoanThanh ??= DateTime.Now;
+                TempData["Error"] =
+                    "Không thể thay đổi trạng thái của phiếu này.";
             }
             else
             {
-                phieu.NgayHoanThanh = null;
+                TempData["Success"] =
+                    "Cập nhật trạng thái thành công.";
             }
-
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] =
-                "Cập nhật trạng thái thành công.";
 
             return RedirectToAction(nameof(Index));
         }
+
     }
 }

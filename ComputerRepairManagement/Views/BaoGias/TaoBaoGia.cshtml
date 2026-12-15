@@ -1,0 +1,525 @@
+﻿@using ComputerRepairManagement.Models
+@using ComputerRepairManagement.Models.Database
+@using System.Globalization
+@model BaoGiaViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Lập báo giá";
+
+    var linhKiens = ViewBag.LinhKiens
+        as List<LinhKien> ?? new List<LinhKien>();
+
+    var cultureVN =
+        CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<h2 class="mb-4">Lập báo giá sửa chữa</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<!-- THÔNG TIN PHIẾU -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h5 class="mb-3">Thông tin phiếu sửa chữa</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <strong>Mã phiếu:</strong>
+                @ViewBag.MaPhieu
+            </div>
+
+            <div class="col-md-6">
+                <strong>Khách hàng:</strong>
+                @ViewBag.HoTen
+            </div>
+
+            <div class="col-md-6">
+                <strong>Số điện thoại:</strong>
+                @ViewBag.SoDienThoai
+            </div>
+
+            <div class="col-md-6">
+                <strong>Thiết bị:</strong>
+                @ViewBag.TenThietBi
+            </div>
+
+            <div class="col-12">
+                <strong>Mô tả lỗi:</strong>
+                @ViewBag.MoTaLoi
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FORM BÁO GIÁ -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <form asp-action="TaoBaoGia"
+              method="post"
+              id="formBaoGia">
+
+            <input asp-for="PhieuSuaChuaId"
+                   type="hidden" />
+
+            <div class="mb-4">
+
+                <label class="form-label fw-bold">
+                    Nội dung báo giá
+                </label>
+
+                <textarea asp-for="NoiDung"
+                          class="form-control"
+                          rows="3"
+                          maxlength="1000"
+                          placeholder="Nhập phương án sửa chữa..."
+                          required></textarea>
+
+            </div>
+
+            <h5 class="mb-3">Linh kiện thay thế</h5>
+
+            <div class="row g-2 mb-3">
+
+                <div class="col-md-7">
+
+                    <select id="chonLinhKien"
+                            class="form-select">
+
+                        <option value="">
+                            -- Chọn linh kiện --
+                        </option>
+
+                        @foreach (var item in linhKiens)
+                        {
+                            <option value="@item.Id"
+                                    data-name="@item.TenLinhKien"
+                                    data-price="@item.DonGia.ToString(CultureInfo.InvariantCulture)"
+                                    data-stock="@item.SoLuongTon">
+
+                                @item.MaLinhKien -
+                                @item.TenLinhKien -
+                                @item.DonGia.ToString("N2", cultureVN) đ
+                                (Tồn: @item.SoLuongTon)
+
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <input type="number"
+                           id="soLuong"
+                           class="form-control"
+                           min="1"
+                           step="1"
+                           value="1" />
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <button type="button"
+                            id="btnThemLinhKien"
+                            class="btn btn-primary w-100">
+
+                        + Thêm linh kiện
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div id="thongBaoLinhKien"
+                 class="text-danger mb-3"
+                 role="alert"></div>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Tên linh kiện</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền</th>
+                            <th>Thao tác</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="danhSachLinhKien">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="mb-4">
+
+                <label class="form-label fw-bold">
+                    Tiền công sửa chữa (VNĐ)
+                </label>
+
+                <input type="number"
+                       name="TienCong"
+                       id="tienCong"
+                       class="form-control"
+                       min="0"
+                       max="9999999999999999.99"
+                       step="0.01"
+                       value="0"
+                       required />
+
+            </div>
+
+            <!-- TỔNG TIỀN -->
+
+            <div class="bg-light border rounded p-4 mb-4">
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <span>Tiền linh kiện:</span>
+
+                    <strong id="tongTienLinhKien">
+                        0 đ
+                    </strong>
+
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <span>Tiền công:</span>
+
+                    <strong id="hienThiTienCong">
+                        0 đ
+                    </strong>
+
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between">
+
+                    <h5>Tổng báo giá:</h5>
+
+                    <h4 class="text-primary"
+                        id="tongBaoGia">
+                        0 đ
+                    </h4>
+
+                </div>
+
+            </div>
+
+            <!-- DỮ LIỆU GỬI VỀ CONTROLLER -->
+
+            <div id="duLieuChiTiet"></div>
+
+            <button type="submit"
+                    id="btnLuuBaoGia"
+                    class="btn btn-success">
+
+                Lưu báo giá nháp
+
+            </button>
+
+            <a asp-controller="PhieuSuaChuas"
+               asp-action="Index"
+               class="btn btn-secondary">
+
+                Quay lại
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts
+{
+    <script>
+
+        const danhSach = [];
+
+        const chonLinhKien =
+            document.getElementById("chonLinhKien");
+
+        const soLuong =
+            document.getElementById("soLuong");
+
+        const tienCong =
+            document.getElementById("tienCong");
+
+        const tbody =
+            document.getElementById("danhSachLinhKien");
+
+        const duLieu =
+            document.getElementById("duLieuChiTiet");
+
+        const thongBao =
+            document.getElementById("thongBaoLinhKien");
+
+        function dinhDangTien(value) {
+
+            return Number(value).toLocaleString("vi-VN", {
+                maximumFractionDigits: 2
+            }) + " đ";
+
+        }
+
+        function themO(row, text) {
+
+            const td = document.createElement("td");
+
+            td.textContent = text;
+
+            row.appendChild(td);
+
+            return td;
+
+        }
+
+        document
+            .getElementById("btnThemLinhKien")
+            .addEventListener("click", function () {
+
+                thongBao.textContent = "";
+
+                const option =
+                    chonLinhKien.selectedOptions[0];
+
+                const id = Number(option.value);
+
+                const quantity = Number(soLuong.value);
+
+                if (!id) {
+
+                    thongBao.textContent =
+                        "Vui lòng chọn linh kiện.";
+
+                    return;
+                }
+
+                if (!Number.isInteger(quantity) ||
+                    quantity <= 0) {
+
+                    thongBao.textContent =
+                        "Số lượng phải là số nguyên lớn hơn 0.";
+
+                    return;
+                }
+
+                const stock =
+                    Number(option.dataset.stock);
+
+                const existing = danhSach.find(
+                    x => x.id === id
+                );
+
+                const tongSoLuong =
+                    (existing ? existing.quantity : 0)
+                    + quantity;
+
+                if (tongSoLuong > stock) {
+
+                    thongBao.textContent =
+                        "Số lượng vượt quá tồn kho.";
+
+                    return;
+                }
+
+                if (existing) {
+
+                    existing.quantity = tongSoLuong;
+
+                } else {
+
+                    danhSach.push({
+                        id: id,
+                        name: option.dataset.name,
+                        price: Number(option.dataset.price),
+                        quantity: quantity,
+                        stock: stock
+                    });
+
+                }
+
+                soLuong.value = 1;
+
+                hienThiDanhSach();
+
+            });
+
+        function hienThiDanhSach() {
+
+            tbody.replaceChildren();
+            duLieu.replaceChildren();
+
+            if (danhSach.length === 0) {
+
+                const row = document.createElement("tr");
+
+                const td = document.createElement("td");
+
+                td.colSpan = 5;
+
+                td.className =
+                    "text-center text-muted py-3";
+
+                td.textContent =
+                    "Chưa chọn linh kiện thay thế.";
+
+                row.appendChild(td);
+
+                tbody.appendChild(row);
+
+            }
+
+            danhSach.forEach(function (item, index) {
+
+                const row = document.createElement("tr");
+
+                themO(row, item.name);
+
+                themO(row, item.quantity);
+
+                themO(row, dinhDangTien(item.price));
+
+                themO(
+                    row,
+                    dinhDangTien(
+                        item.price * item.quantity
+                    )
+                );
+
+                const td = document.createElement("td");
+
+                const btn = document.createElement("button");
+
+                btn.type = "button";
+                btn.className = "btn btn-danger btn-sm";
+                btn.textContent = "Xóa";
+
+                btn.addEventListener("click", function () {
+
+                    danhSach.splice(index, 1);
+
+                    thongBao.textContent = "";
+
+                    hienThiDanhSach();
+
+                });
+
+                td.appendChild(btn);
+
+                row.appendChild(td);
+
+                tbody.appendChild(row);
+
+                const inputId =
+                    document.createElement("input");
+
+                inputId.type = "hidden";
+
+                inputId.name =
+                    `ChiTiets[${index}].LinhKienId`;
+
+                inputId.value = item.id;
+
+                const inputQuantity =
+                    document.createElement("input");
+
+                inputQuantity.type = "hidden";
+
+                inputQuantity.name =
+                    `ChiTiets[${index}].SoLuong`;
+
+                inputQuantity.value = item.quantity;
+
+                duLieu.appendChild(inputId);
+
+                duLieu.appendChild(inputQuantity);
+
+            });
+
+            tinhTongTien();
+
+        }
+
+        function tinhTongTien() {
+
+            const tongLinhKien = danhSach.reduce(
+                (sum, item) =>
+                    sum + item.price * item.quantity,
+                0
+            );
+
+            const cong =
+                Math.max(0, Number(tienCong.value) || 0);
+
+            document
+                .getElementById("tongTienLinhKien")
+                .textContent = dinhDangTien(tongLinhKien);
+
+            document
+                .getElementById("hienThiTienCong")
+                .textContent = dinhDangTien(cong);
+
+            document
+                .getElementById("tongBaoGia")
+                .textContent =
+                dinhDangTien(tongLinhKien + cong);
+
+        }
+
+        tienCong.addEventListener("input", tinhTongTien);
+
+        document
+            .getElementById("formBaoGia")
+            .addEventListener("submit", function (e) {
+
+                if (danhSach.length === 0 &&
+                    Number(tienCong.value) <= 0) {
+
+                    e.preventDefault();
+
+                    thongBao.textContent =
+                        "Báo giá phải có linh kiện hoặc tiền công.";
+
+                    return;
+                }
+
+                document
+                    .getElementById("btnLuuBaoGia")
+                    .disabled = true;
+
+            });
+
+        hienThiDanhSach();
+
+    </script>
+}

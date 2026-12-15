@@ -1,0 +1,224 @@
+﻿@using ComputerRepairManagement.Models.Database
+@using System.Globalization
+@model BaoGia
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Chi tiết báo giá";
+
+    var cultureVN =
+        CultureInfo.GetCultureInfo("vi-VN");
+
+    decimal tongTien = Model.ChiTietBaoGia
+        .Sum(x => x.SoLuong * x.DonGia);
+}
+
+<h2 class="mb-4">Chi tiết báo giá</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between
+            align-items-center mb-4">
+
+            <h4 class="mb-0">@Model.MaBaoGia</h4>
+
+            <span class="badge bg-secondary">
+                @Model.TrangThai
+            </span>
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <strong>Mã phiếu:</strong>
+                @Model.PhieuSuaChua.MaPhieu
+
+            </div>
+
+            <div class="col-md-6">
+
+                <strong>Ngày lập:</strong>
+                @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")
+
+            </div>
+
+            <div class="col-md-6">
+
+                <strong>Khách hàng:</strong>
+                @ViewBag.HoTen
+
+            </div>
+
+            <div class="col-md-6">
+
+                <strong>Số điện thoại:</strong>
+                @ViewBag.SoDienThoai
+
+            </div>
+
+            <div class="col-md-6">
+
+                <strong>Thiết bị:</strong>
+                @Model.PhieuSuaChua.ThietBi.TenThietBi
+
+            </div>
+
+            <div class="col-12">
+
+                <strong>Nội dung báo giá:</strong>
+
+                <p class="mt-2"
+                   style="white-space: pre-wrap;">@Model.NoiDung</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h5 class="mb-3">Chi tiết hạng mục</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Hạng mục</th>
+                        <th>Loại chi phí</th>
+                        <th>Số lượng</th>
+                        <th>Đơn giá</th>
+                        <th>Thành tiền</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in
+                        Model.ChiTietBaoGia.OrderBy(x => x.Id))
+                    {
+                        <tr>
+
+                            <td>@item.TenHangMuc</td>
+
+                            <td>
+                                @(item.LinhKienId.HasValue
+                                    ? "Linh kiện"
+                                    : "Tiền công")
+                            </td>
+
+                            <td>@item.SoLuong</td>
+
+                            <td>
+                                @item.DonGia.ToString("N2", cultureVN) đ
+                            </td>
+
+                            <td>
+                                @((item.SoLuong * item.DonGia)
+                                    .ToString("N2", cultureVN)) đ
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+                <tfoot class="table-light">
+
+                    <tr>
+
+                        <th colspan="4" class="text-end">
+                            Tổng báo giá
+                        </th>
+
+                        <th class="text-primary">
+                            @tongTien.ToString("N2", cultureVN) đ
+                        </th>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+        @if (Model.TrangThai == "Nháp")
+        {
+            <div class="alert alert-info">
+
+                Báo giá đang ở trạng thái nháp,
+                chưa được gửi cho khách hàng
+                và chưa trừ tồn kho.
+
+            </div>
+        }
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+
+                Danh sách báo giá
+
+            </a>
+
+            <a asp-controller="PhieuSuaChuas"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+
+                Về danh sách phiếu
+
+            </a>
+
+            @if (Model.TrangThai == "Nháp")
+            {
+                <form asp-action="HuyBaoGia"
+                      method="post"
+                      onsubmit="return confirm('Bạn có chắc muốn hủy báo giá này không?');">
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.Id" />
+
+                    <button type="submit"
+                            class="btn btn-outline-danger">
+
+                        Hủy báo giá nháp
+
+                    </button>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>

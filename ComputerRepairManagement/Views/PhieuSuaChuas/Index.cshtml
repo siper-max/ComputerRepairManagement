@@ -256,9 +256,11 @@
                         <th>Mô tả lỗi</th>
                         <th>Ngày nhận</th>
                         <th>Trạng thái</th>
+                        <th>Báo giá</th>
                     </tr>
                 </thead>
 
+                
                 <tbody>
 
                     @foreach (var p in Model)
@@ -277,35 +279,90 @@
                                 @p.NgayTiepNhan.ToString("dd/MM/yyyy")
                             </td>
 
+                            <!-- CỘT TRẠNG THÁI -->
+
                             <td>
 
-                                <form asp-action="CapNhatTrangThai"
-                                      method="post">
+                                @if (p.TrangThai == "Mới tiếp nhận" ||
+                                     p.TrangThai == "Đang kiểm tra")
+                                {
 
-                                    <input type="hidden"
-                                           name="id"
-                                           value="@p.Id" />
+                                    @if (p.TrangThai == "Mới tiếp nhận" ||
+                                         p.TrangThai == "Đang kiểm tra")
+                                    {
+                                        <form asp-action="CapNhatTrangThai"
+                                              method="post">
 
-                                    <select name="trangThai"
-                                            class="form-select mb-2">
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@p.Id" />
 
-                                        @foreach (var s in
-                                            PhieuSuaChuaViewModel.TrangThais)
-                                        {
-                                            <option value="@s"
-                                                    selected="@(s == p.TrangThai)">
-                                                @s
-                                            </option>
-                                        }
+                                            <select name="trangThai"
+                                                    class="form-select mb-2">
 
-                                    </select>
+                                                <option value="Mới tiếp nhận"
+                                                        selected="@(p.TrangThai == "Mới tiếp nhận")">
 
-                                    <button type="submit"
-                                            class="btn btn-success btn-sm">
-                                        Cập nhật
-                                    </button>
+                                                    Mới tiếp nhận
 
-                                </form>
+                                                </option>
+
+                                                <option value="Đang kiểm tra"
+                                                        selected="@(p.TrangThai == "Đang kiểm tra")">
+
+                                                    Đang kiểm tra
+
+                                                </option>
+
+                                            </select>
+
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm">
+
+                                                Cập nhật
+
+                                            </button>
+
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            @p.TrangThai
+                                        </span>
+                                    }
+
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        @p.TrangThai
+                                    </span>
+                                }
+
+                            </td>
+
+                            <!-- CỘT BÁO GIÁ -->
+
+                            <td>
+
+                                @if (p.TrangThai == "Mới tiếp nhận" ||
+                                     p.TrangThai == "Đang kiểm tra")
+                                {
+                                    <a asp-controller="BaoGias"
+                                       asp-action="TaoBaoGia"
+                                       asp-route-phieuSuaChuaId="@p.Id"
+                                       class="btn btn-primary btn-sm text-nowrap">
+                                        Lập báo giá
+                                    </a>
+                                }
+
+                                <a asp-controller="BaoGias"
+                                   asp-action="Index"
+                                   asp-route-searchString="@p.MaPhieu"
+                                   class="btn btn-outline-secondary btn-sm mt-1 text-nowrap">
+                                    Xem báo giá
+                                </a>
 
                             </td>
 
@@ -313,6 +370,7 @@
                     }
 
                 </tbody>
+
 
             </table>
 
