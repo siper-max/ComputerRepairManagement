@@ -622,3 +622,119 @@
     </div>
 
 </div>
+
+            
+@if (Model.TrangThai == "Đồng ý" &&
+     (Model.PhieuSuaChua.TrangThai == "Đã hoàn thành" ||
+      Model.PhieuSuaChua.TrangThai == "Đã trả máy"))
+{
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h4 class="text-success mb-3">
+                Kết quả sửa chữa thực tế
+            </h4>
+
+            <div class="mb-3">
+
+                <strong>Ngày hoàn thành:</strong>
+
+                @(Model.PhieuSuaChua.NgayHoanThanh?
+                    .ToString("dd/MM/yyyy HH:mm") ?? "-")
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Hạng mục</th>
+                            <th>SL báo giá</th>
+                            <th>SL thực tế</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền thực tế</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.ChiTietBaoGia)
+                        {
+                            <tr>
+
+                                <td>@item.TenHangMuc</td>
+
+                                <td>@item.SoLuong</td>
+
+                                <td>@item.SoLuongThucTe</td>
+
+                                <td>
+                                    @item.DonGia.ToString(
+                                        "N2", cultureVN) đ
+                                </td>
+
+                                <td>
+
+                                    @((item.SoLuongThucTe *
+                                        item.DonGia)
+                                        .ToString("N2", cultureVN)) đ
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                    <tfoot class="table-light">
+
+                        <tr>
+
+                            <th colspan="4"
+                                class="text-end">
+
+                                Tổng chi phí thực tế
+
+                            </th>
+
+                            <th class="text-success">
+
+                                @((Model.PhieuSuaChua.ChiPhiThucTe ?? 0)
+                                    .ToString("N2", cultureVN)) đ
+
+                            </th>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+            <strong>Ghi chú kết quả:</strong>
+
+            <p class="mt-2"
+               style="white-space: pre-wrap;">@Model.PhieuSuaChua.GhiChuAdmin</p>
+
+        </div>
+
+    </div>
+}
+else if (Model.TrangThai == "Đồng ý" &&
+         Model.PhieuSuaChua.TrangThai == "Đang sửa chữa")
+{
+    <a asp-controller="HoanThanhSuaChua"
+       asp-action="Index"
+       asp-route-phieuSuaChuaId="@Model.PhieuSuaChuaId"
+       class="btn btn-success mb-4">
+
+        Hoàn thành sửa chữa
+
+    </a>
+}

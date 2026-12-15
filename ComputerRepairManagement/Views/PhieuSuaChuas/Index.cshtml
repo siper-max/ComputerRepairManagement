@@ -316,7 +316,7 @@
                         <th>Mô tả lỗi</th>
                         <th>Ngày nhận</th>
                         <th>Trạng thái</th>
-                        <th>Báo giá</th>
+                        <th>Thao tác</th>
                     </tr>
                 </thead>
 
@@ -433,6 +433,20 @@
                                    class="btn btn-outline-secondary btn-sm mt-1 text-nowrap">
                                     Xem báo giá
                                 </a>
+
+                                
+                                @if (p.TrangThai == "Đang sửa chữa")
+                                {
+                                    <a asp-controller="HoanThanhSuaChua"
+                                       asp-action="Index"
+                                       asp-route-phieuSuaChuaId="@p.Id"
+                                       class="btn btn-success btn-sm mt-1 text-nowrap">
+
+                                        Hoàn thành sửa chữa
+
+                                    </a>
+                                }
+
 
                             </td>
 

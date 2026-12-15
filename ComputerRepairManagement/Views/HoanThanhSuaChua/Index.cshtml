@@ -1,0 +1,444 @@
+﻿@using ComputerRepairManagement.Models.Database
+@using System.Globalization
+@model BaoGia
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Hoàn thành sửa chữa";
+
+    var chiTiets = Model.ChiTietBaoGia
+        .OrderBy(x => x.Id)
+        .ToList();
+
+    var cultureVN =
+        CultureInfo.GetCultureInfo("vi-VN");
+
+    decimal tongBaoGia = chiTiets.Sum(x =>
+        x.SoLuong * x.DonGia);
+}
+
+<h2 class="mb-4">Hoàn thành sửa chữa</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h5 class="mb-3">Thông tin sửa chữa</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <strong>Mã phiếu:</strong>
+                @ViewBag.MaPhieu
+            </div>
+
+            <div class="col-md-6">
+                <strong>Mã báo giá:</strong>
+                @Model.MaBaoGia
+            </div>
+
+            <div class="col-md-6">
+                <strong>Khách hàng:</strong>
+                @ViewBag.HoTen
+            </div>
+
+            <div class="col-md-6">
+                <strong>Số điện thoại:</strong>
+                @ViewBag.SoDienThoai
+            </div>
+
+            <div class="col-md-6">
+                <strong>Thiết bị:</strong>
+                @ViewBag.TenThietBi
+            </div>
+
+            <div class="col-md-6">
+
+                <strong>Trạng thái:</strong>
+
+                <span class="badge bg-primary">
+                    Đang sửa chữa
+                </span>
+
+            </div>
+
+            <div class="col-12">
+
+                <strong>Phương án sửa chữa:</strong>
+
+                <p class="mt-2"
+                   style="white-space: pre-wrap;">@Model.NoiDung</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h5 class="mb-3">
+            Linh kiện và chi phí sử dụng thực tế
+        </h5>
+
+        <div class="alert alert-info">
+
+            Nhập số lượng thực tế đã sử dụng.
+            Số lượng không được vượt quá báo giá
+            đã được khách hàng đồng ý.
+
+        </div>
+
+        <form asp-action="HoanThanh"
+              method="post"
+              id="formHoanThanh">
+
+            <input type="hidden"
+                   name="PhieuSuaChuaId"
+                   value="@Model.PhieuSuaChuaId" />
+
+            <input type="hidden"
+                   name="BaoGiaId"
+                   value="@Model.Id" />
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Hạng mục</th>
+                            <th>SL báo giá</th>
+                            <th>Tồn kho</th>
+                            <th>SL thực tế</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (int i = 0; i < chiTiets.Count; i++)
+                        {
+                            var item = chiTiets[i];
+
+                            <tr class="hang-muc"
+                                data-price="@item.DonGia.ToString(CultureInfo.InvariantCulture)"
+                                data-stock="@(item.LinhKienId.HasValue ? item.LinhKien?.SoLuongTon ?? 0 : int.MaxValue)"
+                                data-maximum="@item.SoLuong">
+
+                                <td>
+
+                                    <strong>@item.TenHangMuc</strong>
+
+                                    <div class="small text-muted">
+
+                                        @(item.LinhKienId.HasValue
+                                            ? "Linh kiện"
+                                            : "Tiền công")
+
+                                    </div>
+
+                                </td>
+
+                                <td>@item.SoLuong</td>
+
+                                <td>
+
+                                    @if (item.LinhKienId.HasValue)
+                                    {
+                                        <span>
+                                            @(item.LinhKien?.SoLuongTon ?? 0)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    <input type="hidden"
+                                           name="ChiTiets[@i].ChiTietBaoGiaId"
+                                           value="@item.Id" />
+
+                                    <input type="number"
+                                           name="ChiTiets[@i].SoLuongThucTe"
+                                           class="form-control so-luong-thuc-te"
+                                           style="min-width: 80px;"
+                                           min="0"
+                                           max="@item.SoLuong"
+                                           step="1"
+                                           value="@item.SoLuong"
+                                           required />
+
+                                </td>
+
+                                <td class="text-nowrap">
+
+                                    @item.DonGia.ToString(
+                                        "N2", cultureVN) đ
+
+                                </td>
+
+                                <td class="thanh-tien text-nowrap">
+
+                                    @((item.SoLuong * item.DonGia)
+                                        .ToString("N2", cultureVN)) đ
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="thongBaoLoi"
+                 class="alert alert-danger"
+                 hidden></div>
+
+            <div class="mb-4">
+
+                <label class="form-label fw-bold">
+                    Ghi chú kết quả sửa chữa
+                </label>
+
+                <textarea name="GhiChuAdmin"
+                          class="form-control"
+                          rows="3"
+                          maxlength="500"
+                          placeholder="Ghi nhận kết quả kiểm tra và sửa chữa...">@ViewBag.GhiChuAdmin</textarea>
+
+            </div>
+
+            <div class="bg-light border rounded p-4 mb-4">
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <span>Chi phí đã báo giá:</span>
+
+                    <strong>
+
+                        @tongBaoGia.ToString("N2", cultureVN) đ
+
+                    </strong>
+
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <span>Chi phí giảm:</span>
+
+                    <strong id="chiPhiGiam"
+                            class="text-success">
+
+                        0 đ
+
+                    </strong>
+
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between">
+
+                    <h5>Chi phí thực tế:</h5>
+
+                    <h4 class="text-primary"
+                        id="chiPhiThucTe">
+
+                        @tongBaoGia.ToString("N2", cultureVN) đ
+
+                    </h4>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-warning">
+
+                Khi xác nhận hoàn thành, hệ thống sẽ
+                tự động trừ số lượng linh kiện đã sử dụng
+                và cập nhật trạng thái phiếu.
+                Vui lòng kiểm tra kỹ trước khi lưu.
+
+            </div>
+
+            <button type="submit"
+                    id="btnHoanThanh"
+                    class="btn btn-success">
+
+                Xác nhận hoàn thành sửa chữa
+
+            </button>
+
+            <a asp-controller="PhieuSuaChuas"
+               asp-action="Index"
+               class="btn btn-secondary">
+
+                Quay lại
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts
+{
+    <script>
+
+        const rows =
+            document.querySelectorAll(".hang-muc");
+
+        const btnHoanThanh =
+            document.getElementById("btnHoanThanh");
+
+        const thongBaoLoi =
+            document.getElementById("thongBaoLoi");
+
+        function dinhDangTien(value) {
+
+            return Number(value).toLocaleString(
+                "vi-VN",
+                { maximumFractionDigits: 2 }
+            ) + " đ";
+
+        }
+
+        function tinhChiPhiThucTe() {
+
+            let tongTien = 0;
+            let tongBaoGia = 0;
+            let hopLe = true;
+
+            rows.forEach(function (row) {
+
+                const price =
+                    Number(row.dataset.price);
+
+                const stock =
+                    Number(row.dataset.stock);
+
+                const maximum =
+                    Number(row.dataset.maximum);
+
+                const input =
+                    row.querySelector(
+                        ".so-luong-thuc-te"
+                    );
+
+                const quantity =
+                    Number(input.value);
+
+                const valid =
+                    input.value.trim() !== "" &&
+                    Number.isInteger(quantity) &&
+                    quantity >= 0 &&
+                    quantity <= maximum &&
+                    quantity <= stock;
+
+                input.classList.toggle(
+                    "is-invalid", !valid
+                );
+
+                if (!valid) {
+                    hopLe = false;
+                }
+
+                const thanhTien =
+                    valid ? quantity * price : 0;
+
+                row.querySelector(".thanh-tien")
+                    .textContent =
+                    dinhDangTien(thanhTien);
+
+                tongTien += thanhTien;
+
+                tongBaoGia += maximum * price;
+
+            });
+
+            document
+                .getElementById("chiPhiThucTe")
+                .textContent =
+                dinhDangTien(tongTien);
+
+            document
+                .getElementById("chiPhiGiam")
+                .textContent =
+                dinhDangTien(tongBaoGia - tongTien);
+
+            thongBaoLoi.hidden = hopLe;
+
+            thongBaoLoi.textContent = hopLe
+                ? ""
+                : "Số lượng thực tế không hợp lệ hoặc vượt tồn kho.";
+
+            btnHoanThanh.disabled = !hopLe;
+
+            return hopLe;
+        }
+
+        document
+            .querySelectorAll(".so-luong-thuc-te")
+            .forEach(function (input) {
+
+                input.addEventListener(
+                    "input", tinhChiPhiThucTe
+                );
+
+            });
+
+        document
+            .getElementById("formHoanThanh")
+            .addEventListener("submit", function (e) {
+
+                if (!tinhChiPhiThucTe()) {
+
+                    e.preventDefault();
+                    return;
+
+                }
+
+                if (!confirm(
+                    "Xác nhận hoàn thành sửa chữa và trừ tồn kho?"
+                )) {
+
+                    e.preventDefault();
+                    return;
+
+                }
+
+                btnHoanThanh.disabled = true;
+
+                btnHoanThanh.textContent =
+                    "Đang lưu kết quả...";
+
+            });
+
+        tinhChiPhiThucTe();
+
+    </script>
+}

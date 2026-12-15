@@ -157,6 +157,9 @@ public partial class ApplicationDbContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_ThietBis_KhachHangs");
         });
+        modelBuilder.Entity<LinhKien>()
+        .Property(x => x.SoLuongTon)
+        .IsConcurrencyToken();
 
         OnModelCreatingPartial(modelBuilder);
     }

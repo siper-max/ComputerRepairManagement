@@ -28,5 +28,7 @@ namespace ComputerRepairManagement.Models
 
         [StringLength(500)]
         public string? MoTa { get; set; }
+
+        public int? SoLuongTonBanDau { get; set; }
     }
 }

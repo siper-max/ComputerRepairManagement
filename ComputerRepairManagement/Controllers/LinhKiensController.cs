@@ -148,6 +148,22 @@ namespace ComputerRepairManagement.Controllers
                     return NotFound();
                 }
 
+                if (!model.SoLuongTonBanDau.HasValue ||
+                    existing.SoLuongTon != model.SoLuongTonBanDau.Value)
+                {
+                    TempData["Error"] =
+                        "Tồn kho đã thay đổi. " +
+                        "Vui lòng tải lại và chỉnh sửa.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Kiểm tra tồn kho khi thực hiện lệnh UPDATE
+                _context.Entry(existing)
+                    .Property(x => x.SoLuongTon)
+                    .OriginalValue = model.SoLuongTonBanDau.Value;
+
+
                 linhKien = existing;
             }
 
@@ -158,6 +174,7 @@ namespace ComputerRepairManagement.Controllers
             linhKien.SoLuongTon = model.SoLuongTon;
             linhKien.MoTa = model.MoTa;
 
+
             try
             {
                 await _context.SaveChangesAsync();
@@ -165,6 +182,12 @@ namespace ComputerRepairManagement.Controllers
                 TempData["Success"] = model.Id == 0
                     ? "Thêm linh kiện thành công."
                     : "Cập nhật linh kiện thành công.";
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                TempData["Error"] =
+                    "Dữ liệu tồn kho vừa thay đổi. " +
+                    "Vui lòng tải lại trang và thử lại.";
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is SqlException sqlEx &&
@@ -174,6 +197,7 @@ namespace ComputerRepairManagement.Controllers
                 TempData["Error"] =
                     "Mã linh kiện đã tồn tại.";
             }
+
 
             return RedirectToAction(nameof(Index));
         }
