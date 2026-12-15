@@ -1,0 +1,599 @@
+﻿@using ComputerRepairManagement.Models
+@using System.Globalization
+@using System.Text.Json
+@model DashboardViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    ViewData["Title"] = "Tổng quan hệ thống";
+
+    var cultureVN =
+        CultureInfo.GetCultureInfo("vi-VN");
+
+    string Tien(decimal value) =>
+        value.ToString("N0", cultureVN) + " đ";
+
+    var stats = new[]
+    {
+        new
+        {
+            Label = "Tổng khách hàng",
+            Value = Model.TongKhachHang.ToString("N0", cultureVN),
+            Icon = "bi-people",
+            Color = "icon-blue"
+        },
+        new
+        {
+            Label = "Tổng phiếu sửa chữa",
+            Value = Model.TongPhieuSuaChua.ToString("N0", cultureVN),
+            Icon = "bi-clipboard-check",
+            Color = "icon-purple"
+        },
+        new
+        {
+            Label = "Đang sửa chữa",
+            Value = Model.DangSuaChua.ToString(),
+            Icon = "bi-tools",
+            Color = "icon-orange"
+        },
+        new
+        {
+            Label = "Chờ khách nhận máy",
+            Value = Model.DaHoanThanh.ToString(),
+            Icon = "bi-pc-display",
+            Color = "icon-cyan"
+        },
+        new
+        {
+            Label = "Tổng hóa đơn",
+            Value = Model.TongHoaDon.ToString(),
+            Icon = "bi-receipt",
+            Color = "icon-gray"
+        },
+        new
+        {
+            Label = "Tổng doanh thu",
+            Value = Tien(Model.TongDoanhThu),
+            Icon = "bi-wallet2",
+            Color = "icon-green"
+        },
+        new
+        {
+            Label = "Doanh thu tháng này",
+            Value = Tien(Model.DoanhThuThangNay),
+            Icon = "bi-graph-up-arrow",
+            Color = "icon-green"
+        },
+        new
+        {
+            Label = "Linh kiện sắp hết",
+            Value = Model.LinhKienSapHet.ToString(),
+            Icon = "bi-exclamation-triangle",
+            Color = "icon-orange"
+        }
+    };
+
+    string MauTrangThai(string trangThai)
+    {
+        return trangThai switch
+        {
+            "Mới tiếp nhận" => "bg-secondary",
+            "Đang kiểm tra" => "bg-info text-dark",
+            "Chờ xác nhận" => "bg-warning text-dark",
+            "Đang sửa chữa" => "bg-primary",
+            "Đã hoàn thành" => "bg-success",
+            "Đã trả máy" => "bg-dark",
+            "Đã hủy" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+<link rel="stylesheet"
+      href="~/css/dashboard.css"
+      asp-append-version="true" />
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+<div class="dashboard-page">
+
+    <!-- TIÊU ĐỀ -->
+
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <h2 class="dashboard-heading">
+                Tổng quan hệ thống
+            </h2>
+
+            <p class="dashboard-subtitle mb-0">
+                Theo dõi hoạt động cửa hàng sửa chữa máy tính
+            </p>
+
+        </div>
+
+        <div class="text-muted small">
+
+            <i class="bi bi-calendar3 me-2"></i>
+
+            @DateTime.Now.ToString("dd/MM/yyyy")
+
+        </div>
+
+    </div>
+
+    <!-- THỐNG KÊ TỔNG QUAN -->
+
+    <div class="row g-3 mb-4">
+
+        @foreach (var item in stats)
+        {
+            <div class="col-6 col-xl-3">
+
+                <div class="dashboard-card stat-card">
+
+                    <div class="stat-icon @item.Color">
+
+                        <i class="bi @item.Icon"></i>
+
+                    </div>
+
+                    <div class="stat-label">
+                        @item.Label
+                    </div>
+
+                    <div class="stat-value">
+                        @item.Value
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- BIỂU ĐỒ -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-8">
+
+            <div class="dashboard-card">
+
+                <h5 class="dashboard-card-title">
+
+                    Doanh thu năm @ViewBag.NamThongKe
+
+                </h5>
+
+                <div class="chart-container">
+
+                    <canvas id="revenueChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="dashboard-card">
+
+                <h5 class="dashboard-card-title">
+
+                    Trạng thái sửa chữa
+
+                </h5>
+
+                @if (Model.TongPhieuSuaChua == 0)
+                {
+                    <div class="text-center text-muted py-5">
+
+                        Chưa có dữ liệu phiếu sửa chữa.
+
+                    </div>
+                }
+                else
+                {
+                    <div class="chart-container">
+
+                        <canvas id="statusChart"></canvas>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="chartError"
+         class="alert alert-warning"
+         hidden>
+
+        Không tải được thư viện biểu đồ.
+        Vui lòng kiểm tra kết nối mạng.
+
+    </div>
+
+    <!-- PHIẾU GẦN ĐÂY -->
+
+    <div class="dashboard-card mb-4">
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mb-3">
+
+            <h5 class="dashboard-card-title mb-0">
+
+                Phiếu sửa chữa gần đây
+
+            </h5>
+
+            <a asp-controller="PhieuSuaChuas"
+               asp-action="Index"
+               class="btn btn-outline-primary btn-sm">
+
+                Xem tất cả
+
+                <i class="bi bi-arrow-right ms-1"></i>
+
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Khách hàng</th>
+                        <th>Thiết bị</th>
+                        <th>Ngày nhận</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.PhieuGanDay)
+                    {
+                        <tr>
+
+                            <td class="fw-semibold">
+                                @item.MaPhieu
+                            </td>
+
+                            <td>
+
+                                <div>@item.HoTen</div>
+
+                                <small class="text-muted">
+                                    @item.SoDienThoai
+                                </small>
+
+                            </td>
+
+                            <td>@item.TenThietBi</td>
+
+                            <td>
+                                @item.NgayTiepNhan.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <td>
+
+                                <span class="badge @MauTrangThai(item.TrangThai)">
+
+                                    @item.TrangThai
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a asp-controller="PhieuSuaChuas"
+                                   asp-action="Index"
+                                   asp-route-searchString="@item.MaPhieu"
+                                   class="btn btn-light btn-sm">
+
+                                    Chi tiết
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (!Model.PhieuGanDay.Any())
+                    {
+                        <tr>
+
+                            <td colspan="6"
+                                class="text-center text-muted py-4">
+
+                                Chưa có phiếu sửa chữa.
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- CẢNH BÁO TỒN KHO -->
+
+    <div class="dashboard-card mb-4">
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mb-3">
+
+            <h5 class="dashboard-card-title mb-0">
+
+                <i class="bi bi-exclamation-triangle
+                text-warning me-2"></i>
+
+                Linh kiện sắp hết hàng
+
+            </h5>
+
+            <a asp-controller="LinhKiens"
+               asp-action="Index"
+               class="btn btn-outline-primary btn-sm">
+
+                Quản lý kho
+
+            </a>
+
+        </div>
+
+        @if (!Model.DanhSachSapHet.Any())
+        {
+            <div class="alert alert-success mb-0">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                Không có linh kiện sắp hết hàng.
+
+            </div>
+        }
+        else
+        {
+            <p class="text-muted small">
+
+                Có @Model.LinhKienSapHet loại linh kiện
+                đang hoạt động với tồn kho từ 5 trở xuống.
+                Hiển thị tối đa 5 loại.
+
+            </p>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>Mã linh kiện</th>
+                            <th>Tên linh kiện</th>
+                            <th>Tồn kho</th>
+                            <th>Tình trạng</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.DanhSachSapHet)
+                        {
+                            <tr>
+
+                                <td>@item.MaLinhKien</td>
+
+                                <td>@item.TenLinhKien</td>
+
+                                <td class="fw-bold">
+                                    @item.SoLuongTon
+                                </td>
+
+                                <td>
+
+                                    @if (item.SoLuongTon == 0)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Hết hàng
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Sắp hết hàng
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@section Scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <script>
+
+        const monthLabels =
+                    @Html.Raw(JsonSerializer.Serialize(Model.ThangLabels));
+
+        const revenueData =
+                    @Html.Raw(JsonSerializer.Serialize(Model.DoanhThuTheoThang));
+
+        const statusLabels =
+                    @Html.Raw(JsonSerializer.Serialize(Model.TrangThaiLabels));
+
+        const statusData =
+                    @Html.Raw(JsonSerializer.Serialize(Model.SoLuongTheoTrangThai));
+
+        const formatMoney = value =>
+            Number(value).toLocaleString("vi-VN") + " đ";
+
+        if (typeof Chart === "undefined") {
+
+            document.getElementById("chartError")
+                .hidden = false;
+
+        } else {
+
+            // BIỂU ĐỒ DOANH THU
+
+            new Chart(
+                document.getElementById("revenueChart"),
+                {
+                    type: "bar",
+
+                    data: {
+                        labels: monthLabels,
+
+                        datasets: [{
+                            label: "Doanh thu",
+                            data: revenueData,
+                            backgroundColor: "#3b82f6",
+                            borderRadius: 6,
+                            maxBarThickness: 40
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return formatMoney(
+                                            context.raw
+                                        );
+                                    }
+                                }
+                            }
+                        },
+
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+
+                                ticks: {
+                                    callback: function (value) {
+                                        return Number(value)
+                                            .toLocaleString("vi-VN");
+                                    }
+                                },
+
+                                grid: {
+                                    color: "#e2e8f0"
+                                }
+                            },
+
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+
+            // BIỂU ĐỒ TRẠNG THÁI
+
+            const statusCanvas =
+                document.getElementById("statusChart");
+
+            if (statusCanvas) {
+
+                new Chart(statusCanvas, {
+
+                    type: "doughnut",
+
+                    data: {
+                        labels: statusLabels,
+
+                        datasets: [{
+                            data: statusData,
+
+                            backgroundColor: [
+                                "#94a3b8",
+                                "#06b6d4",
+                                "#f59e0b",
+                                "#3b82f6",
+                                "#22c55e",
+                                "#15803d",
+                                "#ef4444"
+                            ],
+
+                            borderWidth: 0,
+                            hoverOffset: 5
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "65%",
+
+                        plugins: {
+                            legend: {
+                                position: "bottom",
+
+                                labels: {
+                                    usePointStyle: true,
+                                    boxWidth: 8,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+            }
+
+        }
+
+    </script>
+}

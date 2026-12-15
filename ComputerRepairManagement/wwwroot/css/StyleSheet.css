@@ -1,0 +1,134 @@
+﻿
+.dashboard-page {
+    color: #0f172a;
+}
+
+.dashboard-heading {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.dashboard-subtitle {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.dashboard-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 20px;
+    height: 100%;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+}
+
+.stat-card {
+    transition: transform .2s, box-shadow .2s;
+}
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+    }
+
+.stat-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 22px;
+    margin-bottom: 16px;
+}
+
+.icon-blue {
+    color: #2563eb;
+    background: #dbeafe;
+}
+
+.icon-purple {
+    color: #7c3aed;
+    background: #ede9fe;
+}
+
+.icon-orange {
+    color: #d97706;
+    background: #fef3c7;
+}
+
+.icon-green {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.icon-cyan {
+    color: #0891b2;
+    background: #cffafe;
+}
+
+.icon-gray {
+    color: #475569;
+    background: #e2e8f0;
+}
+
+.stat-label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: clamp(21px, 2vw, 28px);
+    font-weight: 700;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.revenue-value {
+    color: #15803d;
+}
+
+.dashboard-card-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+}
+
+.dashboard-page .table th {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f8fafc;
+    white-space: nowrap;
+}
+
+.dashboard-page .table td {
+    font-size: 14px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+.dashboard-page .table {
+    margin-bottom: 0;
+}
+
+@media (max-width: 576px) {
+    .dashboard-card {
+        padding: 15px;
+    }
+
+    .dashboard-heading {
+        font-size: 23px;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+}

@@ -141,8 +141,7 @@ namespace ComputerRepairManagement.Controllers
                 return LocalRedirect(model.ReturnUrl);
             }
 
-            return RedirectToAction(
-                "Index", "PhieuSuaChuas");
+            return RedirectToAction("Index", "Dashboard");
         }
 
         // Đăng xuất
