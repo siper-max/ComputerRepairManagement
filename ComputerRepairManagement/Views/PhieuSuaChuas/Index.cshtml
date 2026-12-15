@@ -244,6 +244,66 @@
             Danh sách phiếu sửa chữa
         </h4>
 
+        
+        <!-- TÌM KIẾM VÀ LỌC PHIẾU SỬA CHỮA -->
+
+        <form asp-controller="PhieuSuaChuas"
+              asp-action="Index"
+              method="get"
+              class="row g-2 mb-3">
+
+            <div class="col-lg-6">
+
+                <input type="text"
+                       name="searchString"
+                       value="@ViewBag.SearchString"
+                       class="form-control"
+                       placeholder="Nhập tên, SĐT, mã phiếu hoặc thiết bị..." />
+
+            </div>
+
+            <div class="col-lg-3">
+
+                <select name="trangThai"
+                        class="form-select">
+
+                    <option value="">
+                        Tất cả trạng thái
+                    </option>
+
+                    @foreach (var s in PhieuSuaChuaViewModel.TrangThais)
+                    {
+                        <option value="@s"
+                                selected="@(s == (string?)ViewBag.TrangThai)">
+                            @s
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-lg-3 d-flex gap-2">
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Tìm kiếm
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Làm mới
+                </a>
+
+            </div>
+
+        </form>
+
+        <p class="text-muted">
+            Tìm thấy @ViewBag.TotalRecords phiếu sửa chữa
+        </p>
+
+
         <div class="table-responsive">
 
             <table class="table table-hover align-middle">
@@ -269,7 +329,17 @@
 
                             <td>@p.MaPhieu</td>
 
-                            <td>@p.HoTen</td>
+                            
+                            <td>
+                                <div class="fw-semibold">
+                                    @p.HoTen
+                                </div>
+
+                                <small class="text-muted">
+                                    @p.SoDienThoai
+                                </small>
+                            </td>
+
 
                             <td>@p.TenThietBi</td>
 
@@ -382,6 +452,70 @@
             }
 
         </div>
+
+        
+        @{
+            int currentPage = ViewBag.CurrentPage ?? 1;
+            int totalPages = ViewBag.TotalPages ?? 1;
+        }
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mt-3">
+
+            <span class="text-muted">
+                Trang @currentPage / @totalPages
+            </span>
+
+            <div class="btn-group">
+
+                @if (currentPage > 1)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="1"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-trangThai="@ViewBag.TrangThai"
+                       class="btn btn-outline-primary">
+                        Đầu
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage - 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-trangThai="@ViewBag.TrangThai"
+                       class="btn btn-outline-primary">
+                        Trước
+                    </a>
+                }
+
+                <button type="button"
+                        class="btn btn-primary"
+                        disabled>
+                    @currentPage
+                </button>
+
+                @if (currentPage < totalPages)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage + 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-trangThai="@ViewBag.TrangThai"
+                       class="btn btn-outline-primary">
+                        Sau
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@totalPages"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-trangThai="@ViewBag.TrangThai"
+                       class="btn btn-outline-primary">
+                        Cuối
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
 
     </div>
 

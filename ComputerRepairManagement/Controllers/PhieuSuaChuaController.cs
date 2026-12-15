@@ -18,29 +18,82 @@ namespace ComputerRepairManagement.Controllers
             _context = context;
         }
 
-        // Hiển thị danh sách phiếu sửa chữa
-        public async Task<IActionResult> Index()
+       
+
+        // Danh sách phiếu, tìm kiếm, lọc và phân trang
+        public async Task<IActionResult> Index(
+            string? searchString,
+            string? trangThai,
+            int page = 1)
         {
-            var danhSach = await
-                (from p in _context.Set<PhieuSuaChua>()
-                 join t in _context.Set<ThietBi>()
+            const int pageSize = 10;
+
+            var query =
+                from p in _context.Set<PhieuSuaChua>()
+                    .AsNoTracking()
+                join t in _context.Set<ThietBi>()
                     on p.ThietBiId equals t.Id
-                 join k in _context.Set<KhachHang>()
+                join k in _context.Set<KhachHang>()
                     on t.KhachHangId equals k.Id
-                 orderby p.Id descending
-                 select new PhieuSuaChuaViewModel
-                 {
-                     Id = p.Id,
-                     MaPhieu = p.MaPhieu,
-                     HoTen = k.HoTen,
-                     TenThietBi = t.TenThietBi,
-                     MoTaLoi = p.MoTaLoi,
-                     TrangThai = p.TrangThai,
-                     NgayTiepNhan = p.NgayTiepNhan
-                 }).ToListAsync();
+                select new PhieuSuaChuaViewModel
+                {
+                    Id = p.Id,
+                    MaPhieu = p.MaPhieu,
+                    HoTen = k.HoTen,
+                    SoDienThoai = k.SoDienThoai,
+                    TenThietBi = t.TenThietBi,
+                    MoTaLoi = p.MoTaLoi,
+                    TrangThai = p.TrangThai,
+                    NgayTiepNhan = p.NgayTiepNhan
+                };
+
+            searchString = searchString?.Trim();
+            trangThai = trangThai?.Trim();
+
+            // Tìm kiếm phiếu sửa chữa
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                query = query.Where(x =>
+                    x.HoTen.Contains(searchString) ||
+                    x.SoDienThoai.StartsWith(searchString) ||
+                    x.MaPhieu.Contains(searchString) ||
+                    x.TenThietBi.Contains(searchString));
+            }
+
+            // Lọc theo trạng thái
+            if (!string.IsNullOrWhiteSpace(trangThai) &&
+                PhieuSuaChuaViewModel.TrangThais.Contains(trangThai))
+            {
+                query = query.Where(x =>
+                    x.TrangThai == trangThai);
+            }
+
+            // Tính số trang
+            int totalRecords = await query.CountAsync();
+
+            int totalPages = Math.Max(1,
+                (int)Math.Ceiling(
+                    totalRecords / (double)pageSize));
+
+            page = Math.Clamp(page, 1, totalPages);
+
+            // Chỉ lấy dữ liệu của trang hiện tại
+            var danhSach = await query
+                .OrderByDescending(x => x.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            // Truyền dữ liệu sang View
+            ViewBag.SearchString = searchString;
+            ViewBag.TrangThai = trangThai;
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalRecords = totalRecords;
 
             return View(danhSach);
         }
+
 
         // API lấy danh sách thiết bị của khách hàng
         [HttpGet]

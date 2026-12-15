@@ -9,6 +9,8 @@ namespace ComputerRepairManagement.Models
 
         public string HoTen { get; set; } = "";
 
+        public string SoDienThoai { get; set; } = "";
+
         public string TenThietBi { get; set; } = "";
 
         public string MoTaLoi { get; set; } = "";
