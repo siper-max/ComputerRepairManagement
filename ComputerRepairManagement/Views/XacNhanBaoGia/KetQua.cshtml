@@ -1,6 +1,8 @@
 ﻿@{
     Layout = null;
 
+    ViewData["Title"] = "Kết quả xác nhận báo giá";
+
     bool thanhCong =
         ViewBag.DaThanhCong == true;
 }
@@ -9,7 +11,6 @@
 <html lang="vi">
 
 <head>
-
     <meta charset="utf-8" />
 
     <meta name="viewport"
@@ -18,56 +19,105 @@
     <meta name="referrer"
           content="no-referrer" />
 
-    <title>Kết quả xác nhận báo giá</title>
+    <title>@ViewData["Title"] - ComputerRepair</title>
 
     <link rel="stylesheet"
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
 </head>
 
 <body class="bg-light">
 
-    <div class="container py-5"
-         style="max-width: 600px;">
+    <!-- HEADER -->
 
-        <div class="card shadow-sm">
+    <header class="bg-dark text-white py-3">
 
-            <div class="card-body p-5 text-center">
+        <div class="container">
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="text-white text-decoration-none">
+
+                <h4 class="mb-0">ComputerRepair</h4>
+
+            </a>
+
+        </div>
+
+    </header>
+
+    <!-- KẾT QUẢ -->
+
+    <main class="container py-5"
+          style="max-width: 650px; min-height: 80vh;">
+
+        <div class="card">
+
+            <div class="card-body p-4 text-center">
 
                 @if (thanhCong)
                 {
-                    <h2 class="text-success mb-3">
+                    <h3 class="text-success mb-4">
 
                         Xác nhận thành công
 
-                    </h2>
+                    </h3>
+
+                    <div class="alert alert-success">
+
+                        @ViewBag.ThongBao
+
+                    </div>
                 }
                 else
                 {
-                    <h2 class="text-warning mb-3">
+                    <h3 class="mb-4">
 
                         Thông báo
 
-                    </h2>
+                    </h3>
+
+                    <div class="alert alert-warning">
+
+                        @ViewBag.ThongBao
+
+                    </div>
                 }
 
-                <p class="text-muted">
-                    @ViewBag.ThongBao
-                </p>
+                <div class="d-flex justify-content-center
+                    flex-wrap gap-2 mt-4">
 
-                <a asp-controller="TraCuu"
-                   asp-action="Index"
-                   class="btn btn-primary mt-3">
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
 
-                    Về trang tra cứu
+                        Về trang chủ
 
-                </a>
+                    </a>
+
+                    <a asp-controller="TraCuu"
+                       asp-action="Index"
+                       class="btn btn-primary">
+
+                        Về trang tra cứu
+
+                    </a>
+
+                </div>
 
             </div>
 
         </div>
 
-    </div>
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="border-top bg-white
+        text-center py-3">
+
+        &copy; @DateTime.Now.Year - ComputerRepairManagement
+
+    </footer>
 
 </body>
 
