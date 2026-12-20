@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
 
     env:
@@ -45,25 +46,7 @@ jobs:
             -p:UseAppHost=false \
             -o ./publish
 
-      - name: Configure production database
-        env:
-          DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          connection = os.environ["DB_CONNECTION_STRING"]
-          if not connection:
-              raise ValueError("Missing database connection secret")
-
-          path = Path("publish/appsettings.Production.json")
-          config = json.loads(path.read_text()) if path.exists() else {}
-          config.setdefault("ConnectionStrings", {})
-          config["ConnectionStrings"]["DefaultConnection"] = connection
-          path.write_text(json.dumps(config, indent=2))
-          PY
+      
 
       - name: Install FTP client
         run: |
