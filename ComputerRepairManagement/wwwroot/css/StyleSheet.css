@@ -1,99 +1,46 @@
-﻿
-.dashboard-page {
-    color: #0f172a;
+﻿.dashboard-page {
+    color: #212529;
 }
 
 .dashboard-heading {
-    font-size: 28px;
-    font-weight: 700;
+    font-size: 26px;
+    font-weight: 600;
     margin-bottom: 6px;
 }
 
 .dashboard-subtitle {
-    color: #64748b;
+    color: #6c757d;
     font-size: 14px;
 }
 
 .dashboard-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 18px;
     height: 100%;
-    box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
 }
-
-.stat-card {
-    transition: transform .2s, box-shadow .2s;
-}
-
-    .stat-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
-    }
 
 .stat-icon {
-    width: 46px;
-    height: 46px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    font-size: 22px;
-    margin-bottom: 16px;
-}
-
-.icon-blue {
-    color: #2563eb;
-    background: #dbeafe;
-}
-
-.icon-purple {
-    color: #7c3aed;
-    background: #ede9fe;
-}
-
-.icon-orange {
-    color: #d97706;
-    background: #fef3c7;
-}
-
-.icon-green {
-    color: #15803d;
-    background: #dcfce7;
-}
-
-.icon-cyan {
-    color: #0891b2;
-    background: #cffafe;
-}
-
-.icon-gray {
-    color: #475569;
-    background: #e2e8f0;
+    display: none;
 }
 
 .stat-label {
-    color: #64748b;
-    font-size: 13px;
-    font-weight: 500;
+    color: #6c757d;
+    font-size: 14px;
 }
 
 .stat-value {
-    font-size: clamp(21px, 2vw, 28px);
-    font-weight: 700;
-    margin-top: 6px;
+    font-size: 25px;
+    font-weight: 600;
+    margin-top: 8px;
     overflow-wrap: anywhere;
 }
 
-.revenue-value {
-    color: #15803d;
-}
-
 .dashboard-card-title {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 600;
-    margin-bottom: 20px;
+    margin-bottom: 15px;
 }
 
 .chart-container {
@@ -102,17 +49,16 @@
 }
 
 .dashboard-page .table th {
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 600;
-    background: #f8fafc;
+    background-color: #f8f9fa;
+    color: #212529;
+    font-size: 14px;
     white-space: nowrap;
 }
 
 .dashboard-page .table td {
     font-size: 14px;
-    padding-top: 14px;
-    padding-bottom: 14px;
+    padding: 12px 8px;
+    vertical-align: middle;
 }
 
 .dashboard-page .table {
@@ -120,12 +66,17 @@
 }
 
 @media (max-width: 576px) {
+
     .dashboard-card {
-        padding: 15px;
+        padding: 12px;
     }
 
     .dashboard-heading {
-        font-size: 23px;
+        font-size: 22px;
+    }
+
+    .stat-value {
+        font-size: 20px;
     }
 
     .chart-container {

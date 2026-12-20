@@ -1,9 +1,22 @@
-﻿
+﻿@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+
+    string MenuClass(string controller)
+    {
+        return string.Equals(
+            currentController,
+            controller,
+            System.StringComparison.OrdinalIgnoreCase)
+            ? "btn btn-primary text-start"
+            : "btn btn-outline-secondary text-start";
+    }
+}
+
 <!DOCTYPE html>
 <html lang="vi">
 
 <head>
-
     <meta charset="utf-8" />
 
     <meta name="viewport"
@@ -13,7 +26,6 @@
 
     <link rel="stylesheet"
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
 </head>
 
 <body class="bg-light">
@@ -67,52 +79,40 @@
 
                 <div class="nav flex-column gap-2">
 
-                    <a class="btn btn-outline-secondary text-start"
+                    <a class="@MenuClass("Dashboard")"
                        asp-controller="Dashboard"
                        asp-action="Index">
-
                         Tổng quan hệ thống
-
                     </a>
 
-                    <a class="btn btn-outline-secondary text-start"
+                    <a class="@MenuClass("KhachHangs")"
                        asp-controller="KhachHangs"
                        asp-action="Index">
-
                         Quản lý khách hàng
-
                     </a>
 
-                    <a class="btn btn-outline-secondary text-start"
+                    <a class="@MenuClass("PhieuSuaChuas")"
                        asp-controller="PhieuSuaChuas"
                        asp-action="Index">
-
                         Phiếu sửa chữa
-
                     </a>
 
-                    <a class="btn btn-outline-secondary text-start"
+                    <a class="@MenuClass("LinhKiens")"
                        asp-controller="LinhKiens"
                        asp-action="Index">
-
                         Quản lý linh kiện
-
                     </a>
 
-                    <a class="btn btn-outline-secondary text-start"
+                    <a class="@MenuClass("BaoGias")"
                        asp-controller="BaoGias"
                        asp-action="Index">
-
                         Quản lý báo giá
-
                     </a>
 
-                    <a class="btn btn-outline-secondary text-start"
+                    <a class="@MenuClass("HoaDons")"
                        asp-controller="HoaDons"
                        asp-action="Index">
-
                         Quản lý hóa đơn
-
                     </a>
 
                     <hr />
@@ -120,9 +120,7 @@
                     <a class="btn btn-outline-primary"
                        asp-controller="TraCuu"
                        asp-action="Index">
-
                         Về trang User
-
                     </a>
 
                 </div>

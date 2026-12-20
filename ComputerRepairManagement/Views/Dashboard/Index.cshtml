@@ -91,11 +91,10 @@
 }
 
 <link rel="stylesheet"
-      href="~/css/dashboard.css"
+      href="~/css/StyleSheet.css"
       asp-append-version="true" />
 
-<link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
 
 <div class="dashboard-page">
 
@@ -118,7 +117,7 @@
 
         <div class="text-muted small">
 
-            <i class="bi bi-calendar3 me-2"></i>
+            
 
             @DateTime.Now.ToString("dd/MM/yyyy")
 
@@ -136,11 +135,7 @@
 
                 <div class="dashboard-card stat-card">
 
-                    <div class="stat-icon @item.Color">
-
-                        <i class="bi @item.Icon"></i>
-
-                    </div>
+                    
 
                     <div class="stat-label">
                         @item.Label
@@ -242,7 +237,7 @@
 
                 Xem tất cả
 
-                <i class="bi bi-arrow-right ms-1"></i>
+                
 
             </a>
 
@@ -348,8 +343,7 @@
 
             <h5 class="dashboard-card-title mb-0">
 
-                <i class="bi bi-exclamation-triangle
-                text-warning me-2"></i>
+                
 
                 Linh kiện sắp hết hàng
 
@@ -369,7 +363,7 @@
         {
             <div class="alert alert-success mb-0">
 
-                <i class="bi bi-check-circle me-2"></i>
+                
 
                 Không có linh kiện sắp hết hàng.
 
