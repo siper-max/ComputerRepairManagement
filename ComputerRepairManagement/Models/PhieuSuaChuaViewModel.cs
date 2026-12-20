@@ -1,5 +1,4 @@
-﻿
-namespace ComputerRepairManagement.Models
+﻿namespace ComputerRepairManagement.Models
 {
     public class PhieuSuaChuaViewModel
     {
@@ -18,6 +17,18 @@ namespace ComputerRepairManagement.Models
         public string TrangThai { get; set; } = "";
 
         public DateTime NgayTiepNhan { get; set; }
+
+        // Thông tin bổ sung cho tra cứu
+
+        public DateTime? NgayHenTra { get; set; }
+
+        public DateTime? NgayHoanThanh { get; set; }
+
+        public DateTime? NgayTraMay { get; set; }
+
+        public decimal? ChiPhiDuKien { get; set; }
+
+        public decimal? ChiPhiThucTe { get; set; }
 
         public static readonly string[] TrangThais =
         {

@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ComputerRepairManagement.Data;
 using ComputerRepairManagement.Models;
@@ -16,14 +15,16 @@ namespace ComputerRepairManagement.Controllers
             _context = context;
         }
 
-        // Hien thi trang tra cuu
+        // Hiển thị trang tra cứu
+
         [HttpGet]
         public IActionResult Index()
         {
             return View();
         }
 
-        // Tim kiem phieu sua chua
+        // Tìm kiếm phiếu sửa chữa
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(
@@ -62,9 +63,25 @@ namespace ComputerRepairManagement.Controllers
                  select new PhieuSuaChuaViewModel
                  {
                      MaPhieu = p.MaPhieu,
+
                      TenThietBi = t.TenThietBi,
+
+                     MoTaLoi = p.MoTaLoi,
+
                      TrangThai = p.TrangThai,
-                     NgayTiepNhan = p.NgayTiepNhan
+
+                     NgayTiepNhan = p.NgayTiepNhan,
+
+                     NgayHenTra = p.NgayHenTra,
+
+                     NgayHoanThanh = p.NgayHoanThanh,
+
+                     NgayTraMay = p.NgayTraMay,
+
+                     ChiPhiDuKien = p.ChiPhiDuKien,
+
+                     ChiPhiThucTe = p.ChiPhiThucTe
+
                  }).FirstOrDefaultAsync();
 
             return View(ketQua);
