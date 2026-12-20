@@ -1,0 +1,85 @@
+﻿.dashboard-page {
+    color: #212529;
+}
+
+.dashboard-heading {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.dashboard-subtitle {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.dashboard-card {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 18px;
+    height: 100%;
+}
+
+.stat-icon {
+    display: none;
+}
+
+.stat-label {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.stat-value {
+    font-size: 25px;
+    font-weight: 600;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-card-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+}
+
+.dashboard-page .table th {
+    background-color: #f8f9fa;
+    color: #212529;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.dashboard-page .table td {
+    font-size: 14px;
+    padding: 12px 8px;
+    vertical-align: middle;
+}
+
+.dashboard-page .table {
+    margin-bottom: 0;
+}
+
+@media (max-width: 576px) {
+
+    .dashboard-card {
+        padding: 12px;
+    }
+
+    .dashboard-heading {
+        font-size: 22px;
+    }
+
+    .stat-value {
+        font-size: 20px;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+}

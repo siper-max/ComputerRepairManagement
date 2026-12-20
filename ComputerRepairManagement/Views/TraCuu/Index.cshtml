@@ -1,0 +1,309 @@
+﻿@using System.Globalization
+
+@model ComputerRepairManagement.Models.PhieuSuaChuaViewModel
+
+@{
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+
+    ViewData["Title"] = "Tra cứu sửa chữa";
+
+    var cultureVN = CultureInfo.GetCultureInfo("vi-VN");
+
+    string Tien(decimal? value)
+    {
+        return value.HasValue
+            ? value.Value.ToString("N0", cultureVN) + " đ"
+            : "Chưa xác định";
+    }
+
+    string mauTrangThai = Model?.TrangThai switch
+    {
+        "Mới tiếp nhận" => "alert-secondary",
+        "Đang kiểm tra" => "alert-info",
+        "Chờ xác nhận" => "alert-warning",
+        "Đang sửa chữa" => "alert-primary",
+        "Đã hoàn thành" => "alert-success",
+        "Đã trả máy" => "alert-success",
+        "Đã hủy" => "alert-danger",
+        _ => "alert-secondary"
+    };
+
+    string thongBao = Model?.TrangThai switch
+    {
+        "Mới tiếp nhận" =>
+            "Thiết bị của bạn đã được tiếp nhận.",
+
+        "Đang kiểm tra" =>
+            "Nhân viên đang kiểm tra tình trạng thiết bị.",
+
+        "Chờ xác nhận" =>
+            "Vui lòng phản hồi báo giá theo hướng dẫn của cửa hàng.",
+
+        "Đang sửa chữa" =>
+            "Thiết bị của bạn đang được sửa chữa.",
+
+        "Đã hoàn thành" =>
+            "Thiết bị đã sửa chữa xong. Bạn có thể đến cửa hàng nhận máy.",
+
+        "Đã trả máy" =>
+            "Thiết bị đã được trả cho khách hàng.",
+
+        "Đã hủy" =>
+            "Phiếu sửa chữa này đã bị hủy.",
+
+        _ =>
+            "Vui lòng liên hệ cửa hàng để biết thêm thông tin."
+    };
+
+    bool daHoanTat =
+        Model?.TrangThai == "Đã hoàn thành" ||
+        Model?.TrangThai == "Đã trả máy";
+}
+
+<!-- TIÊU ĐỀ -->
+
+<div class="text-center mb-4">
+
+    <h2 class="mb-3">
+
+        Tra cứu sửa chữa
+
+    </h2>
+
+    <p class="text-muted">
+
+        Nhập mã phiếu và số điện thoại
+        để theo dõi tiến độ sửa chữa thiết bị.
+
+    </p>
+
+</div>
+
+<!-- FORM TRA CỨU -->
+
+<div class="card mx-auto mb-4"
+     id="tracuu"
+     style="max-width: 650px;">
+
+    <div class="card-body p-4">
+
+        <form asp-controller="TraCuu"
+              asp-action="Index"
+              method="post">
+
+            <div class="mb-3">
+
+                <label for="maPhieu"
+                       class="form-label">
+
+                    Mã phiếu sửa chữa
+
+                </label>
+
+                <input id="maPhieu"
+                       name="maPhieu"
+                       class="form-control"
+                       placeholder="Nhập mã phiếu sửa chữa"
+                       maxlength="20"
+                       required />
+
+            </div>
+
+            <div class="mb-3">
+
+                <label for="soDienThoai"
+                       class="form-label">
+
+                    Số điện thoại
+
+                </label>
+
+                <input id="soDienThoai"
+                       type="tel"
+                       name="soDienThoai"
+                       class="form-control"
+                       placeholder="Nhập số điện thoại"
+                       maxlength="20"
+                       required />
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary w-100">
+
+                Tra cứu
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- KẾT QUẢ TRA CỨU -->
+@if (Model != null)
+{
+    <div class="card mx-auto mb-4"
+         style="max-width: 650px;">
+
+        <div class="card-body p-4">
+
+            <h4 class="mb-3">
+
+                Kết quả tra cứu
+
+            </h4>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered align-middle">
+
+                    <tbody>
+
+                        <tr>
+                            <th style="width: 40%;">
+                                Mã phiếu
+                            </th>
+
+                            <td>@Model.MaPhieu</td>
+                        </tr>
+
+                        <tr>
+                            <th>Tên thiết bị</th>
+
+                            <td>@Model.TenThietBi</td>
+                        </tr>
+
+                        <tr>
+                            <th>Mô tả lỗi</th>
+
+                            <td>@Model.MoTaLoi</td>
+                        </tr>
+
+                        <tr>
+                            <th>Ngày tiếp nhận</th>
+
+                            <td>
+                                @Model.NgayTiepNhan.ToString("dd/MM/yyyy")
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Ngày hẹn trả</th>
+
+                            <td>
+                                @(Model.NgayHenTra?.ToString("dd/MM/yyyy")
+                                    ?? "Chưa xác định")
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Ngày hoàn thành</th>
+
+                            <td>
+                                @(Model.NgayHoanThanh?.ToString("dd/MM/yyyy")
+                                    ?? "Chưa hoàn thành")
+                            </td>
+                        </tr>
+
+                        @if (Model.NgayTraMay.HasValue)
+                        {
+                            <tr>
+                                <th>Ngày trả máy</th>
+
+                                <td>
+                                    @Model.NgayTraMay.Value.ToString("dd/MM/yyyy")
+                                </td>
+                            </tr>
+                        }
+
+                        <tr>
+                            <th>Chi phí dự kiến</th>
+
+                            <td>
+                                @if (Model.TrangThai == "Mới tiếp nhận" ||
+                                     Model.TrangThai == "Đang kiểm tra" ||
+                                     Model.TrangThai == "Đã hủy")
+                                {
+                                    <span>Chưa xác định</span>
+                                }
+                                else
+                                {
+                                    <span>
+                                        @Tien(Model.ChiPhiDuKien)
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Chi phí thực tế</th>
+
+                            <td>
+                                @if (daHoanTat)
+                                {
+                                    <strong>
+                                        @Tien(Model.ChiPhiThucTe)
+                                    </strong>
+                                }
+                                else
+                                {
+                                    <span>Chưa xác định</span>
+                                }
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- TRẠNG THÁI -->
+
+            <div class="alert @mauTrangThai mb-0">
+
+                <strong>
+
+                    Trạng thái: @Model.TrangThai
+
+                </strong>
+
+                <div class="mt-2">
+
+                    @thongBao
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+else if (ViewBag.DaTraCuu == true)
+{
+    <div class="alert alert-warning mx-auto"
+         style="max-width: 650px;">
+
+        Không tìm thấy phiếu sửa chữa.
+
+        Vui lòng kiểm tra lại mã phiếu và số điện thoại.
+
+    </div>
+}
+
+<!-- QUAY LẠI TRANG CHỦ -->
+
+<div class="text-center mt-4">
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        Về trang chủ
+
+    </a>
+
+</div>

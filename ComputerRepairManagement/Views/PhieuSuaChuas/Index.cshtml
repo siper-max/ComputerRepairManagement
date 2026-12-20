@@ -1,0 +1,956 @@
+﻿@using ComputerRepairManagement.Models
+@model IEnumerable<PhieuSuaChuaViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý phiếu sửa chữa";
+}
+
+<style>
+    .customer-search-wrapper {
+        position: relative;
+    }
+
+    .customer-suggestions {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        background: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        max-height: 300px;
+        overflow-y: auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+        .customer-suggestions[hidden] {
+            display: none !important;
+        }
+
+    .customer-suggestion {
+        display: block;
+        width: 100%;
+        padding: 12px 15px;
+        text-align: left;
+        border: none;
+        border-bottom: 1px solid #eeeeee;
+        background: #ffffff;
+        color: #212529;
+        cursor: pointer;
+    }
+
+        .customer-suggestion:hover {
+            background: #e9f2ff;
+        }
+
+    .selected-customer {
+        background-color: #eaf7ee;
+        border: 1px solid #badbcc;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 12px;
+        color: #146c43;
+    }
+
+        .selected-customer[hidden] {
+            display: none !important;
+        }
+</style>
+
+<h2 class="mb-4">Quản lý phiếu sửa chữa</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<!-- FORM TẠO PHIẾU -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h4 class="mb-3">Tạo phiếu tiếp nhận</h4>
+
+        <form asp-action="TaoPhieu"
+              method="post"
+              id="formTaoPhieu"
+              data-search-url="@Url.Action("TimKiem", "KhachHangs")"
+              data-device-url="@Url.Action("LayThietBi", "PhieuSuaChuas")">
+
+            <input type="hidden"
+                   name="khachHangId"
+                   id="khachHangId"
+                   value="" />
+
+            <!-- TÌM KIẾM KHÁCH HÀNG -->
+
+            <div class="mb-3">
+
+                <label for="timKhachHang"
+                       class="form-label">
+                    Tìm kiếm khách hàng
+                </label>
+
+                <div class="customer-search-wrapper">
+
+                    <input type="text"
+                           id="timKhachHang"
+                           class="form-control"
+                           placeholder="Nhập họ tên hoặc số điện thoại..."
+                           autocomplete="off"
+                           maxlength="100" />
+
+                    <div id="ketQuaTimKiem"
+                         class="customer-suggestions"
+                         hidden>
+                    </div>
+
+                </div>
+
+                
+
+                <div class="mt-2">
+
+                    <a asp-controller="KhachHangs"
+                       asp-action="Index">
+                        + Thêm khách hàng mới
+                    </a>
+
+                </div>
+
+                <!-- KHÁCH HÀNG ĐÃ CHỌN -->
+
+                <div id="khachHangDaChon"
+                     class="selected-customer"
+                     hidden>
+
+                    <strong>Khách hàng đã chọn</strong>
+
+                    <div class="mt-2">
+                        Họ tên:
+                        <span id="hoTenDaChon"></span>
+                    </div>
+
+                    <div>
+                        Số điện thoại:
+                        <span id="sdtDaChon"></span>
+                    </div>
+
+                    <button type="button"
+                            id="btnDoiKhachHang"
+                            class="btn btn-outline-success btn-sm mt-2">
+                        Đổi khách hàng
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- CHỌN THIẾT BỊ -->
+
+            <div class="mb-3">
+
+                <label for="thietBiId"
+                       class="form-label">
+                    Thiết bị sửa chữa
+                </label>
+
+                <select name="thietBiId"
+                        id="thietBiId"
+                        class="form-select"
+                        disabled>
+
+                    <option value="0">
+                        + Thêm thiết bị mới
+                    </option>
+
+                </select>
+
+                <small id="ghiChuThietBi"
+                       class="text-muted">
+                    Vui lòng chọn khách hàng trước.
+                </small>
+
+            </div>
+
+            <!-- NHẬP THIẾT BỊ MỚI -->
+
+            <div class="mb-3"
+                 id="khungThietBiMoi">
+
+                <label for="tenThietBi"
+                       class="form-label">
+                    Tên thiết bị mới
+                </label>
+
+                <input type="text"
+                       name="tenThietBi"
+                       id="tenThietBi"
+                       class="form-control"
+                       placeholder="Ví dụ: Laptop Dell Inspiron"
+                       maxlength="100"
+                       required />
+
+            </div>
+
+            <!-- MÔ TẢ LỖI -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Mô tả lỗi
+                </label>
+
+                <textarea name="moTaLoi"
+                          class="form-control"
+                          rows="3"
+                          maxlength="500"
+                          required></textarea>
+
+            </div>
+
+            <button type="submit"
+                    id="btnTaoPhieu"
+                    class="btn btn-primary"
+                    disabled>
+                + Tạo phiếu sửa chữa
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- DANH SÁCH PHIẾU SỬA CHỮA -->
+
+<div class="card shadow-sm">
+
+    <div class="card-body p-4">
+
+        <h4 class="mb-3">
+            Danh sách phiếu sửa chữa
+        </h4>
+
+        
+        <!-- TÌM KIẾM VÀ LỌC PHIẾU SỬA CHỮA -->
+
+        <form asp-controller="PhieuSuaChuas"
+              asp-action="Index"
+              method="get"
+              class="row g-2 mb-3">
+
+            <div class="col-lg-6">
+
+                <input type="text"
+                       name="searchString"
+                       value="@ViewBag.SearchString"
+                       class="form-control"
+                       placeholder="Nhập tên, SĐT, mã phiếu hoặc thiết bị..." />
+
+            </div>
+
+            <div class="col-lg-3">
+
+                <select name="trangThai"
+                        class="form-select">
+
+                    <option value="">
+                        Tất cả trạng thái
+                    </option>
+
+                    @foreach (var s in PhieuSuaChuaViewModel.TrangThais)
+                    {
+                        <option value="@s"
+                                selected="@(s == (string?)ViewBag.TrangThai)">
+                            @s
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-lg-3 d-flex gap-2">
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Tìm kiếm
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Làm mới
+                </a>
+
+            </div>
+
+        </form>
+
+        <p class="text-muted">
+            Tìm thấy @ViewBag.TotalRecords phiếu sửa chữa
+        </p>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Khách hàng</th>
+                        <th>Thiết bị</th>
+                        <th>Mô tả lỗi</th>
+                        <th>Ngày nhận</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                
+                <tbody>
+
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+
+                            <td>@p.MaPhieu</td>
+
+                            
+                            <td>
+                                <div class="fw-semibold">
+                                    @p.HoTen
+                                </div>
+
+                                <small class="text-muted">
+                                    @p.SoDienThoai
+                                </small>
+                            </td>
+
+
+                            <td>@p.TenThietBi</td>
+
+                            <td>@p.MoTaLoi</td>
+
+                            <td>
+                                @p.NgayTiepNhan.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <!-- CỘT TRẠNG THÁI -->
+
+                            <td>
+
+                                @if (p.TrangThai == "Mới tiếp nhận" ||
+                                     p.TrangThai == "Đang kiểm tra")
+                                {
+
+                                    @if (p.TrangThai == "Mới tiếp nhận" ||
+                                         p.TrangThai == "Đang kiểm tra")
+                                    {
+                                        <form asp-action="CapNhatTrangThai"
+                                              method="post">
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@p.Id" />
+
+                                            <select name="trangThai"
+                                                    class="form-select mb-2">
+
+                                                <option value="Mới tiếp nhận"
+                                                        selected="@(p.TrangThai == "Mới tiếp nhận")">
+
+                                                    Mới tiếp nhận
+
+                                                </option>
+
+                                                <option value="Đang kiểm tra"
+                                                        selected="@(p.TrangThai == "Đang kiểm tra")">
+
+                                                    Đang kiểm tra
+
+                                                </option>
+
+                                            </select>
+
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm">
+
+                                                Cập nhật
+
+                                            </button>
+
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            @p.TrangThai
+                                        </span>
+                                    }
+
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        @p.TrangThai
+                                    </span>
+                                }
+
+                            </td>
+
+                            <!-- CỘT BÁO GIÁ -->
+
+                            <td>
+
+                                @if (p.TrangThai == "Mới tiếp nhận" ||
+                                     p.TrangThai == "Đang kiểm tra")
+                                {
+                                    <a asp-controller="BaoGias"
+                                       asp-action="TaoBaoGia"
+                                       asp-route-phieuSuaChuaId="@p.Id"
+                                       class="btn btn-primary btn-sm text-nowrap">
+                                        Lập báo giá
+                                    </a>
+                                }
+
+                                <a asp-controller="BaoGias"
+                                   asp-action="Index"
+                                   asp-route-searchString="@p.MaPhieu"
+                                   class="btn btn-outline-secondary btn-sm mt-1 text-nowrap">
+                                    Xem báo giá
+                                </a>
+
+                                
+                                @if (p.TrangThai == "Đang sửa chữa")
+                                {
+                                    <a asp-controller="HoanThanhSuaChua"
+                                       asp-action="Index"
+                                       asp-route-phieuSuaChuaId="@p.Id"
+                                       class="btn btn-success btn-sm mt-1 text-nowrap">
+
+                                        Hoàn thành sửa chữa
+
+                                    </a>
+                                }
+
+                                
+                                @if (p.TrangThai == "Đã hoàn thành")
+                                {
+                                    <a asp-controller="HoaDons"
+                                       asp-action="LapHoaDon"
+                                       asp-route-phieuSuaChuaId="@p.Id"
+                                       class="btn btn-primary btn-sm mt-1 text-nowrap">
+
+                                        Lập hóa đơn
+
+                                    </a>
+                                }
+
+                                @if (p.TrangThai == "Đã trả máy")
+                                {
+                                    <a asp-controller="HoaDons"
+                                       asp-action="Index"
+                                       asp-route-searchString="@p.MaPhieu"
+                                       class="btn btn-outline-success btn-sm mt-1 text-nowrap">
+
+                                        Xem hóa đơn
+
+                                    </a>
+                                }
+
+
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+
+            </table>
+
+            @if (!Model.Any())
+            {
+                <p class="text-secondary">
+                    Chưa có phiếu sửa chữa.
+                </p>
+            }
+
+        </div>
+
+        
+        @{
+            int currentPage = ViewBag.CurrentPage ?? 1;
+            int totalPages = ViewBag.TotalPages ?? 1;
+        }
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mt-3">
+
+            <span class="text-muted">
+                Trang @currentPage / @totalPages
+            </span>
+
+            <div class="btn-group">
+
+                @if (currentPage > 1)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="1"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-trangThai="@ViewBag.TrangThai"
+                       class="btn btn-outline-primary">
+                        Đầu
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage - 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-trangThai="@ViewBag.TrangThai"
+                       class="btn btn-outline-primary">
+                        Trước
+                    </a>
+                }
+
+                <button type="button"
+                        class="btn btn-primary"
+                        disabled>
+                    @currentPage
+                </button>
+
+                @if (currentPage < totalPages)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage + 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-trangThai="@ViewBag.TrangThai"
+                       class="btn btn-outline-primary">
+                        Sau
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@totalPages"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-trangThai="@ViewBag.TrangThai"
+                       class="btn btn-outline-primary">
+                        Cuối
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT AJAX AUTOCOMPLETE -->
+
+<script>
+
+    const formTaoPhieu =
+        document.getElementById("formTaoPhieu");
+
+    const timKhachHang =
+        document.getElementById("timKhachHang");
+
+    const ketQuaTimKiem =
+        document.getElementById("ketQuaTimKiem");
+
+    const khachHangId =
+        document.getElementById("khachHangId");
+
+    const khachHangDaChon =
+        document.getElementById("khachHangDaChon");
+
+    const hoTenDaChon =
+        document.getElementById("hoTenDaChon");
+
+    const sdtDaChon =
+        document.getElementById("sdtDaChon");
+
+    const thietBiId =
+        document.getElementById("thietBiId");
+
+    const tenThietBi =
+        document.getElementById("tenThietBi");
+
+    const khungThietBiMoi =
+        document.getElementById("khungThietBiMoi");
+
+    const ghiChuThietBi =
+        document.getElementById("ghiChuThietBi");
+
+    const btnTaoPhieu =
+        document.getElementById("btnTaoPhieu");
+
+    const btnDoiKhachHang =
+        document.getElementById("btnDoiKhachHang");
+
+    let searchTimer;
+
+    let searchController;
+    let deviceController;
+
+    // Hiển thị thông báo trong danh sách gợi ý
+    function hienThiThongBao(noiDung) {
+
+        ketQuaTimKiem.replaceChildren();
+
+        const thongBao = document.createElement("div");
+
+        thongBao.className = "p-3 text-muted";
+        thongBao.textContent = noiDung;
+
+        ketQuaTimKiem.appendChild(thongBao);
+        ketQuaTimKiem.hidden = false;
+    }
+
+    // Xóa thông tin khách hàng đang chọn
+    function resetKhachHang() {
+
+        if (deviceController) {
+            deviceController.abort();
+        }
+
+        khachHangId.value = "";
+        khachHangDaChon.hidden = true;
+
+        hoTenDaChon.textContent = "";
+        sdtDaChon.textContent = "";
+
+        thietBiId.replaceChildren(
+            new Option("+ Thêm thiết bị mới", "0")
+        );
+
+        thietBiId.disabled = true;
+        btnTaoPhieu.disabled = true;
+
+        ghiChuThietBi.textContent =
+            "Vui lòng chọn khách hàng trước.";
+
+        tenThietBi.value = "";
+        tenThietBi.required = true;
+        tenThietBi.disabled = false;
+
+        khungThietBiMoi.hidden = false;
+    }
+
+    // Tìm khách hàng sau khi người dùng nhập
+    timKhachHang.addEventListener("input", function () {
+
+        clearTimeout(searchTimer);
+
+        if (searchController) {
+            searchController.abort();
+        }
+
+        resetKhachHang();
+
+        ketQuaTimKiem.replaceChildren();
+        ketQuaTimKiem.hidden = true;
+
+        const keyword = this.value.trim();
+
+        if (keyword.length < 2) {
+            return;
+        }
+
+        searchTimer = setTimeout(function () {
+
+            timKiemKhachHang(keyword);
+
+        }, 300);
+
+    });
+
+    // Gọi API tìm kiếm khách hàng
+    async function timKiemKhachHang(keyword) {
+
+        const controller = new AbortController();
+        searchController = controller;
+
+        try {
+
+            hienThiThongBao("Đang tìm kiếm...");
+
+            const url = formTaoPhieu.dataset.searchUrl
+                + "?keyword="
+                + encodeURIComponent(keyword);
+
+            const response = await fetch(url, {
+                signal: controller.signal,
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Lỗi tìm kiếm");
+            }
+
+            const data = await response.json();
+
+            if (controller.signal.aborted ||
+                timKhachHang.value.trim() !== keyword ||
+                khachHangId.value !== "") {
+                return;
+            }
+
+            ketQuaTimKiem.replaceChildren();
+
+            if (data.length === 0) {
+
+                hienThiThongBao(
+                    "Không tìm thấy khách hàng phù hợp."
+                );
+
+                return;
+            }
+
+            data.forEach(function (k) {
+
+                const button =
+                    document.createElement("button");
+
+                button.type = "button";
+
+                button.className =
+                    "customer-suggestion";
+
+                const name =
+                    document.createElement("strong");
+
+                name.textContent = k.hoTen;
+
+                const phone =
+                    document.createElement("div");
+
+                phone.className = "small text-muted";
+
+                phone.textContent = k.soDienThoai;
+
+                button.appendChild(name);
+                button.appendChild(phone);
+
+                button.addEventListener(
+                    "click",
+                    function () {
+                        chonKhachHang(k);
+                    }
+                );
+
+                ketQuaTimKiem.appendChild(button);
+
+            });
+
+            ketQuaTimKiem.hidden = false;
+
+        } catch (error) {
+
+            if (!controller.signal.aborted) {
+
+                hienThiThongBao(
+                    "Không thể tìm kiếm. Vui lòng thử lại."
+                );
+
+            }
+
+        }
+    }
+
+    // Chọn khách hàng từ danh sách gợi ý
+    async function chonKhachHang(k) {
+
+        clearTimeout(searchTimer);
+
+        if (searchController) {
+            searchController.abort();
+        }
+
+        resetKhachHang();
+
+        khachHangId.value = k.id;
+
+        timKhachHang.value =
+            k.hoTen + " - " + k.soDienThoai;
+
+        hoTenDaChon.textContent = k.hoTen;
+
+        sdtDaChon.textContent = k.soDienThoai;
+
+        ketQuaTimKiem.hidden = true;
+
+        khachHangDaChon.hidden = false;
+
+        timKhachHang.readOnly = true;
+
+        await layDanhSachThietBi(k.id);
+    }
+
+    // Lấy thiết bị cũ của khách hàng
+    async function layDanhSachThietBi(id) {
+
+        if (deviceController) {
+            deviceController.abort();
+        }
+
+        const controller = new AbortController();
+        deviceController = controller;
+
+        thietBiId.disabled = true;
+        btnTaoPhieu.disabled = true;
+
+        ghiChuThietBi.textContent =
+            "Đang tải danh sách thiết bị...";
+
+        try {
+
+            const url = formTaoPhieu.dataset.deviceUrl
+                + "?khachHangId="
+                + encodeURIComponent(id);
+
+            const response = await fetch(url, {
+                signal: controller.signal,
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Lỗi tải thiết bị");
+            }
+
+            const data = await response.json();
+
+            if (controller.signal.aborted ||
+                khachHangId.value !== String(id)) {
+                return;
+            }
+
+            thietBiId.replaceChildren(
+                new Option("+ Thêm thiết bị mới", "0")
+            );
+
+            data.forEach(function (t) {
+
+                const option = new Option(
+                    t.tenThietBi + " (ID: " + t.id + ")",
+                    t.id
+                );
+
+                thietBiId.add(option);
+
+            });
+
+            thietBiId.disabled = false;
+            btnTaoPhieu.disabled = false;
+
+            if (data.length === 0) {
+
+                ghiChuThietBi.textContent =
+                    "Khách hàng chưa có thiết bị. Hãy thêm thiết bị mới.";
+
+            } else {
+
+                ghiChuThietBi.textContent =
+                    "Tìm thấy " + data.length +
+                    " thiết bị. Có thể chọn lại hoặc thêm mới.";
+
+            }
+
+        } catch (error) {
+
+            if (!controller.signal.aborted) {
+
+                ghiChuThietBi.textContent =
+                    "Không tải được thiết bị. Hãy đổi và chọn lại khách hàng.";
+
+            }
+
+        }
+    }
+
+    // Chuyển giữa thiết bị cũ và thiết bị mới
+    thietBiId.addEventListener("change", function () {
+
+        const laThietBiMoi = this.value === "0";
+
+        khungThietBiMoi.hidden = !laThietBiMoi;
+
+        tenThietBi.required = laThietBiMoi;
+        tenThietBi.disabled = !laThietBiMoi;
+
+        if (!laThietBiMoi) {
+            tenThietBi.value = "";
+        }
+
+    });
+
+    // Đổi khách hàng
+    btnDoiKhachHang.addEventListener("click", function () {
+
+        clearTimeout(searchTimer);
+
+        if (searchController) {
+            searchController.abort();
+        }
+
+        resetKhachHang();
+
+        timKhachHang.value = "";
+        timKhachHang.readOnly = false;
+
+        ketQuaTimKiem.hidden = true;
+
+        timKhachHang.focus();
+
+    });
+
+    // Kiểm tra trước khi gửi form
+    formTaoPhieu.addEventListener("submit", function (e) {
+
+        if (khachHangId.value === "" ||
+            thietBiId.disabled ||
+            btnTaoPhieu.disabled) {
+
+            e.preventDefault();
+
+            alert("Vui lòng chọn khách hàng và thiết bị hợp lệ.");
+
+            return;
+        }
+
+        btnTaoPhieu.disabled = true;
+
+        btnTaoPhieu.textContent =
+            "Đang tạo phiếu...";
+
+    });
+
+    // Đóng danh sách gợi ý khi bấm ra bên ngoài
+    document.addEventListener("click", function (e) {
+
+        if (!timKhachHang.contains(e.target) &&
+            !ketQuaTimKiem.contains(e.target)) {
+
+            ketQuaTimKiem.hidden = true;
+
+        }
+
+    });
+
+</script>

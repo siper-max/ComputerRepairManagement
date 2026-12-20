@@ -1,0 +1,150 @@
+﻿@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+
+    string MenuClass(string controller)
+    {
+        return string.Equals(
+            currentController,
+            controller,
+            System.StringComparison.OrdinalIgnoreCase)
+            ? "btn btn-primary text-start"
+            : "btn btn-outline-secondary text-start";
+    }
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Admin</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+
+<body class="bg-light">
+
+    <header class="bg-dark text-white p-3">
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3">
+
+            <h4 class="mb-0">
+                ComputerRepair - Admin
+            </h4>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="d-flex align-items-center gap-3">
+
+                    <span>
+                        Xin chào, @User.Identity.Name
+                    </span>
+
+                    <form asp-controller="TaiKhoans"
+                          asp-action="DangXuat"
+                          method="post"
+                          class="m-0">
+
+                        <button type="submit"
+                                class="btn btn-outline-light btn-sm">
+                            Đăng xuất
+                        </button>
+
+                    </form>
+
+                </div>
+            }
+
+        </div>
+
+    </header>
+
+    <div class="container-fluid">
+
+        <div class="row">
+
+            <aside class="col-md-3 col-lg-2
+                bg-white border-end p-3">
+
+                <h6 class="text-secondary mb-3">
+                    QUẢN TRỊ HỆ THỐNG
+                </h6>
+
+                <div class="nav flex-column gap-2">
+
+                    <a class="@MenuClass("Dashboard")"
+                       asp-controller="Dashboard"
+                       asp-action="Index">
+                        Tổng quan hệ thống
+                    </a>
+
+                    <a class="@MenuClass("KhachHangs")"
+                       asp-controller="KhachHangs"
+                       asp-action="Index">
+                        Quản lý khách hàng
+                    </a>
+
+                    <a class="@MenuClass("PhieuSuaChuas")"
+                       asp-controller="PhieuSuaChuas"
+                       asp-action="Index">
+                        Phiếu sửa chữa
+                    </a>
+
+                    <a class="@MenuClass("LinhKiens")"
+                       asp-controller="LinhKiens"
+                       asp-action="Index">
+                        Quản lý linh kiện
+                    </a>
+
+                    <a class="@MenuClass("BaoGias")"
+                       asp-controller="BaoGias"
+                       asp-action="Index">
+                        Quản lý báo giá
+                    </a>
+
+                    <a class="@MenuClass("HoaDons")"
+                       asp-controller="HoaDons"
+                       asp-action="Index">
+                        Quản lý hóa đơn
+                    </a>
+
+                    <hr />
+
+                    <a class="btn btn-outline-primary"
+                       asp-controller="Home"
+                       asp-action="Index">
+
+                        Về trang chủ
+
+                    </a>
+
+                </div>
+
+            </aside>
+
+            <main class="col-md-9 col-lg-10 p-4"
+                  style="min-height: 90vh;">
+
+                @RenderBody()
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

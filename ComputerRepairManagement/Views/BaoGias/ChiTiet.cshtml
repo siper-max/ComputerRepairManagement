@@ -1,0 +1,740 @@
+﻿@using ComputerRepairManagement.Models.Database
+@using System.Globalization
+@model BaoGia
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Chi tiết báo giá";
+
+    var cultureVN =
+        CultureInfo.GetCultureInfo("vi-VN");
+
+    decimal tongTien = Model.ChiTietBaoGia
+        .Sum(x => x.SoLuong * x.DonGia);
+}
+
+<h2 class="mb-4">Chi tiết báo giá</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between
+            align-items-center mb-4">
+
+            <h4 class="mb-0">@Model.MaBaoGia</h4>
+
+            <span class="badge bg-secondary">
+                @Model.TrangThai
+            </span>
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <strong>Mã phiếu:</strong>
+                @Model.PhieuSuaChua.MaPhieu
+
+            </div>
+
+            <div class="col-md-6">
+
+                <strong>Ngày lập:</strong>
+                @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")
+
+            </div>
+
+            <div class="col-md-6">
+
+                <strong>Khách hàng:</strong>
+                @ViewBag.HoTen
+
+            </div>
+
+            <div class="col-md-6">
+
+                <strong>Số điện thoại:</strong>
+                @ViewBag.SoDienThoai
+
+            </div>
+
+            <div class="col-md-6">
+
+                <strong>Thiết bị:</strong>
+                @Model.PhieuSuaChua.ThietBi.TenThietBi
+
+            </div>
+
+            <div class="col-12">
+
+                <strong>Nội dung báo giá:</strong>
+
+                <p class="mt-2"
+                   style="white-space: pre-wrap;">@Model.NoiDung</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h5 class="mb-3">Chi tiết hạng mục</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Hạng mục</th>
+                        <th>Loại chi phí</th>
+                        <th>Số lượng</th>
+                        <th>Đơn giá</th>
+                        <th>Thành tiền</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in
+                        Model.ChiTietBaoGia.OrderBy(x => x.Id))
+                    {
+                        <tr>
+
+                            <td>@item.TenHangMuc</td>
+
+                            <td>
+                                @(item.LinhKienId.HasValue
+                                    ? "Linh kiện"
+                                    : "Tiền công")
+                            </td>
+
+                            <td>@item.SoLuong</td>
+
+                            <td>
+                                @item.DonGia.ToString("N2", cultureVN) đ
+                            </td>
+
+                            <td>
+                                @((item.SoLuong * item.DonGia)
+                                    .ToString("N2", cultureVN)) đ
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+                <tfoot class="table-light">
+
+                    <tr>
+
+                        <th colspan="4" class="text-end">
+                            Tổng báo giá
+                        </th>
+
+                        <th class="text-primary">
+                            @tongTien.ToString("N2", cultureVN) đ
+                        </th>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+        @if (Model.TrangThai == "Nháp")
+        {
+            <div class="alert alert-info">
+
+                Báo giá đang ở trạng thái nháp,
+                chưa được gửi cho khách hàng
+                và chưa trừ tồn kho.
+
+            </div>
+        }
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+
+                Danh sách báo giá
+
+            </a>
+
+            <a asp-controller="PhieuSuaChuas"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+
+                Về danh sách phiếu
+
+            </a>
+
+            @if (Model.TrangThai == "Nháp")
+            {
+                <form asp-action="HuyBaoGia"
+                      method="post"
+                      onsubmit="return confirm('Bạn có chắc muốn hủy báo giá này không?');">
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.Id" />
+
+                    <button type="submit"
+                            class="btn btn-outline-danger">
+
+                        Hủy báo giá nháp
+
+                    </button>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- LIÊN HỆ VÀ XÁC NHẬN BÁO GIÁ -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h4 class="mb-4">
+            Liên hệ và xác nhận khách hàng
+        </h4>
+
+        @if (Model.TrangThai == "Nháp")
+        {
+            <form asp-controller="BaoGias"
+                  asp-action="GuiBaoGia"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.Id" />
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Hình thức liên hệ
+                    </label>
+
+                    <select name="hinhThucLienHe"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            -- Chọn hình thức liên hệ --
+                        </option>
+
+                        <option value="Điện thoại">
+                            Điện thoại
+                        </option>
+
+                        <option value="Email">
+                            Email
+                        </option>
+
+                        <option value="Zalo">
+                            Zalo
+                        </option>
+
+                        <option value="Trực tiếp">
+                            Trực tiếp
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Nội dung liên hệ
+                    </label>
+
+                    <textarea name="noiDungLienHe"
+                              class="form-control"
+                              rows="3"
+                              maxlength="1000"
+                              placeholder="Nhập nội dung trao đổi hoặc dự kiến gửi khách hàng..."
+                              required></textarea>
+
+                </div>
+
+                <p class="text-muted">
+
+                    Sau khi phát hành, hệ thống sẽ tạo
+                    đường dẫn xác nhận có hiệu lực trong 48 giờ.
+                    Admin cần chủ động gửi cho khách hàng.
+
+                </p>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        onclick="return confirm('Bạn có muốn phát hành báo giá này không?');">
+
+                    Phát hành báo giá
+
+                </button>
+
+            </form>
+        }
+        else
+        {
+            <div class="row g-3 mb-3">
+
+                <div class="col-md-6">
+
+                    <strong>Hình thức liên hệ:</strong>
+
+                    @(Model.HinhThucLienHe ?? "Chưa có")
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <strong>Ngày phát hành:</strong>
+
+                    @(Model.NgayGui?.ToString(
+                        "dd/MM/yyyy HH:mm") ?? "Chưa có")
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <strong>Hạn xác nhận:</strong>
+
+                    @(Model.HanXacNhan?.AddHours(7)
+                        .ToString("dd/MM/yyyy HH:mm") ?? "Chưa có")
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <strong>Ngày phản hồi:</strong>
+
+                    @(Model.NgayPhanHoi?.ToString(
+                        "dd/MM/yyyy HH:mm") ?? "Chưa có")
+
+                </div>
+
+                <div class="col-12">
+
+                    <strong>Nội dung liên hệ:</strong>
+
+                    <p class="mt-2"
+                       style="white-space: pre-wrap;">@Model.NoiDungLienHe</p>
+
+                </div>
+
+                <div class="col-12">
+
+                    <strong>Phản hồi khách hàng:</strong>
+
+                    <p class="mt-2"
+                       style="white-space: pre-wrap;">@(Model.PhanHoiKhachHang ?? "Chưa phản hồi")</p>
+
+                </div>
+
+            </div>
+        }
+
+        @{
+            var linkXacNhan =
+                TempData["LinkXacNhan"] as string;
+
+            bool daHetHan =
+                !Model.HanXacNhan.HasValue ||
+                Model.HanXacNhan.Value <= DateTime.UtcNow;
+        }
+
+        @if (Model.TrangThai == "Chờ xác nhận" &&
+             !daHetHan)
+        {
+            @if (!string.IsNullOrWhiteSpace(linkXacNhan))
+            {
+                <div class="border rounded bg-light p-3 mb-4">
+
+                    <label class="form-label fw-bold">
+
+                        Đường dẫn gửi khách hàng
+
+                    </label>
+
+                    <div class="input-group">
+
+                        <input type="text"
+                               id="linkXacNhan"
+                               class="form-control"
+                               value="@linkXacNhan"
+                               readonly />
+
+                        <button type="button"
+                                id="btnSaoChepLink"
+                                class="btn btn-primary">
+
+                            Sao chép
+
+                        </button>
+
+                    </div>
+
+                    <a id="moTrangXacNhan"
+                       href="@linkXacNhan"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-outline-primary btn-sm mt-3">
+
+                        Mở trang xác nhận
+
+                    </a>
+
+                    <p id="thongBaoSaoChep"
+                       class="text-success mt-2"></p>
+
+                    <small class="text-muted">
+
+                        Hãy sao chép và gửi đường dẫn ngay.
+                        Đường dẫn gốc chỉ hiển thị sau
+                        khi phát hành báo giá.
+
+                    </small>
+
+                </div>
+
+                <script>
+
+                            const linkInput =
+                                document.getElementById("linkXacNhan");
+
+                            linkInput.value = new URL(
+                                linkInput.value,
+                                window.location.origin
+                            ).href;
+
+                            document
+                                .getElementById("btnSaoChepLink")
+                                .addEventListener("click", async function () {
+
+                                    const thongBao =
+                                        document.getElementById(
+                                            "thongBaoSaoChep"
+                                        );
+
+                                    try {
+
+                                        await navigator.clipboard
+                                            .writeText(linkInput.value);
+
+                                        thongBao.textContent =
+                                            "Đã sao chép đường dẫn.";
+
+                                    } catch {
+
+                                        linkInput.select();
+
+                                        thongBao.textContent =
+                                            "Hãy nhấn Ctrl + C để sao chép.";
+
+                                    }
+
+                                });
+
+                </script>
+            }
+
+            <div class="alert alert-warning">
+
+                Đang chờ khách hàng xác nhận báo giá.
+
+            </div>
+
+            <hr />
+
+            <h5 class="mb-3">
+                Ghi nhận phản hồi qua liên hệ trực tiếp
+            </h5>
+
+            <form asp-controller="BaoGias"
+                  asp-action="GhiNhanPhanHoi"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.Id" />
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Quyết định của khách hàng
+                    </label>
+
+                    <select name="quyetDinh"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            -- Chọn phản hồi --
+                        </option>
+
+                        <option value="Đồng ý">
+                            Đồng ý sửa chữa
+                        </option>
+
+                        <option value="Từ chối">
+                            Từ chối báo giá
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Nội dung phản hồi
+                    </label>
+
+                    <textarea name="phanHoi"
+                              class="form-control"
+                              rows="3"
+                              maxlength="450"
+                              placeholder="Ghi rõ thời gian, kênh trao đổi và ý kiến khách hàng..."
+                              required></textarea>
+
+                </div>
+
+                <div class="form-check mb-3">
+
+                    <input type="checkbox"
+                           name="daXacMinh"
+                           id="daXacMinh"
+                           value="true"
+                           class="form-check-input"
+                           required />
+
+                    <label class="form-check-label"
+                           for="daXacMinh">
+
+                        Tôi xác nhận đã trao đổi với khách hàng
+                        và ghi nhận đúng phản hồi thực tế.
+
+                    </label>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    Lưu phản hồi khách hàng
+
+                </button>
+
+            </form>
+        }
+        else if (Model.TrangThai == "Chờ xác nhận" &&
+                 daHetHan)
+        {
+            <div class="alert alert-danger">
+
+                Báo giá đã hết thời hạn xác nhận.
+
+            </div>
+
+            <form asp-action="KetThucBaoGiaHetHan"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.Id" />
+
+                <button type="submit"
+                        class="btn btn-outline-danger">
+
+                    Kết thúc báo giá hết hạn
+
+                </button>
+
+            </form>
+        }
+        else if (Model.TrangThai == "Đồng ý")
+        {
+            <div class="alert alert-success">
+
+                Khách hàng đã đồng ý báo giá.
+                Có thể tiến hành sửa chữa.
+
+            </div>
+        }
+        else if (Model.TrangThai == "Từ chối" ||
+                 Model.TrangThai == "Hết hạn")
+        {
+            <div class="alert alert-danger">
+
+                Báo giá không còn hiệu lực.
+
+            </div>
+
+            @if (Model.PhieuSuaChua.TrangThai == "Đang kiểm tra")
+            {
+                <a asp-controller="BaoGias"
+                   asp-action="TaoBaoGia"
+                   asp-route-phieuSuaChuaId="@Model.PhieuSuaChuaId"
+                   class="btn btn-primary">
+
+                    Lập báo giá mới
+
+                </a>
+            }
+        }
+
+    </div>
+
+</div>
+
+            
+@if (Model.TrangThai == "Đồng ý" &&
+     (Model.PhieuSuaChua.TrangThai == "Đã hoàn thành" ||
+      Model.PhieuSuaChua.TrangThai == "Đã trả máy"))
+{
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h4 class="text-success mb-3">
+                Kết quả sửa chữa thực tế
+            </h4>
+
+            <div class="mb-3">
+
+                <strong>Ngày hoàn thành:</strong>
+
+                @(Model.PhieuSuaChua.NgayHoanThanh?
+                    .ToString("dd/MM/yyyy HH:mm") ?? "-")
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Hạng mục</th>
+                            <th>SL báo giá</th>
+                            <th>SL thực tế</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền thực tế</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.ChiTietBaoGia)
+                        {
+                            <tr>
+
+                                <td>@item.TenHangMuc</td>
+
+                                <td>@item.SoLuong</td>
+
+                                <td>@item.SoLuongThucTe</td>
+
+                                <td>
+                                    @item.DonGia.ToString(
+                                        "N2", cultureVN) đ
+                                </td>
+
+                                <td>
+
+                                    @((item.SoLuongThucTe *
+                                        item.DonGia)
+                                        .ToString("N2", cultureVN)) đ
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                    <tfoot class="table-light">
+
+                        <tr>
+
+                            <th colspan="4"
+                                class="text-end">
+
+                                Tổng chi phí thực tế
+
+                            </th>
+
+                            <th class="text-success">
+
+                                @((Model.PhieuSuaChua.ChiPhiThucTe ?? 0)
+                                    .ToString("N2", cultureVN)) đ
+
+                            </th>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+            <strong>Ghi chú kết quả:</strong>
+
+            <p class="mt-2"
+               style="white-space: pre-wrap;">@Model.PhieuSuaChua.GhiChuAdmin</p>
+
+        </div>
+
+    </div>
+}
+else if (Model.TrangThai == "Đồng ý" &&
+         Model.PhieuSuaChua.TrangThai == "Đang sửa chữa")
+{
+    <a asp-controller="HoanThanhSuaChua"
+       asp-action="Index"
+       asp-route-phieuSuaChuaId="@Model.PhieuSuaChuaId"
+       class="btn btn-success mb-4">
+
+        Hoàn thành sửa chữa
+
+    </a>
+}

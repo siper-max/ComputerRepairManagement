@@ -1,0 +1,240 @@
+﻿@using ComputerRepairManagement.Models.Database
+@using System.Globalization
+@model IEnumerable<HoaDon>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý hóa đơn";
+
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+
+    var cultureVN =
+        CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<h2 class="mb-4">Quản lý hóa đơn</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="card shadow-sm">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mb-4">
+
+            <h4 class="mb-0">Danh sách hóa đơn</h4>
+
+            <a asp-controller="PhieuSuaChuas"
+               asp-action="Index"
+               class="btn btn-primary">
+
+                + Lập hóa đơn
+
+            </a>
+
+        </div>
+
+        <form asp-action="Index"
+              method="get"
+              class="row g-2 mb-3">
+
+            <div class="col-md-8">
+
+                <input name="searchString"
+                       value="@ViewBag.SearchString"
+                       class="form-control"
+                       placeholder="Nhập mã hóa đơn, mã phiếu, tên hoặc SĐT..." />
+
+            </div>
+
+            <div class="col-md-auto">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Tìm kiếm
+
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+
+                    Làm mới
+
+                </a>
+
+            </div>
+
+        </form>
+
+        <p class="text-muted">
+
+            Tìm thấy @ViewBag.TotalRecords hóa đơn
+
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Mã hóa đơn</th>
+                        <th>Mã phiếu</th>
+                        <th>Khách hàng</th>
+                        <th>Thiết bị</th>
+                        <th>Ngày lập</th>
+                        <th>Tổng tiền</th>
+                        <th>Thao tác</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>
+                                <strong>@item.MaHoaDon</strong>
+                            </td>
+
+                            <td>
+                                @item.PhieuSuaChua.MaPhieu
+                            </td>
+
+                            <td>
+
+                                <div class="fw-semibold">
+                                    @item.HoTenKhachHang
+                                </div>
+
+                                <small class="text-muted">
+                                    @item.SoDienThoai
+                                </small>
+
+                            </td>
+
+                            <td>@item.TenThietBi</td>
+
+                            <td>
+                                @item.NgayLap.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <td class="text-success fw-bold text-nowrap">
+
+                                @item.TongTien.ToString(
+                                    "N2", cultureVN) đ
+
+                            </td>
+
+                            <td>
+
+                                <a asp-action="ChiTiet"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-outline-primary btn-sm text-nowrap">
+
+                                    Xem / In hóa đơn
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+
+                            <td colspan="7"
+                                class="text-center text-muted py-4">
+
+                                Không tìm thấy hóa đơn.
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mt-3">
+
+            <span class="text-muted">
+                Trang @currentPage / @totalPages
+            </span>
+
+            <div class="btn-group">
+
+                @if (currentPage > 1)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="1"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+
+                        Đầu
+
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage - 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+
+                        Trước
+
+                    </a>
+                }
+
+                <button type="button"
+                        class="btn btn-primary"
+                        disabled>
+
+                    @currentPage
+
+                </button>
+
+                @if (currentPage < totalPages)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="@(currentPage + 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+
+                        Sau
+
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-page="@totalPages"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       class="btn btn-outline-primary">
+
+                        Cuối
+
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

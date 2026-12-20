@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - ComputerRepair</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+
+<body class="bg-light">
+
+    <!-- HEADER -->
+
+    <nav class="navbar navbar-dark bg-dark py-3">
+
+        <div class="container
+            d-flex justify-content-between
+            align-items-center flex-wrap gap-3">
+
+            <a class="navbar-brand"
+               asp-controller="Home"
+               asp-action="Index">
+
+                ComputerRepair
+
+            </a>
+
+            <div class="d-flex align-items-center
+                flex-wrap gap-3">
+
+                <a class="text-white text-decoration-none"
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    Trang chủ
+
+                </a>
+
+                <a class="text-white text-decoration-none"
+                   asp-controller="Home"
+                   asp-action="Index"
+                   asp-fragment="dichvu">
+
+                    Dịch vụ
+
+                </a>
+
+                <a class="text-white text-decoration-none"
+                   asp-controller="TraCuu"
+                   asp-action="Index">
+
+                    Tra cứu
+
+                </a>
+
+                <a class="text-white text-decoration-none"
+                   asp-controller="Home"
+                   asp-action="Index"
+                   asp-fragment="lienhe">
+
+                    Liên hệ
+
+                </a>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn btn-outline-light btn-sm"
+                       asp-controller="Dashboard"
+                       asp-action="Index">
+
+                        Trang quản trị
+
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-outline-light btn-sm"
+                       asp-controller="TaiKhoans"
+                       asp-action="DangNhap">
+
+                        Đăng nhập Admin
+
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <!-- NỘI DUNG -->
+
+    <main class="container py-4"
+          style="min-height: 80vh;">
+
+        @RenderBody()
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="border-top bg-white text-center py-3">
+
+        <div class="container">
+
+            &copy; @DateTime.Now.Year - ComputerRepairManagement
+
+            <div class="text-muted small mt-1">
+
+                Hệ thống quản lý tiếp nhận và sửa chữa máy tính
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

@@ -1,0 +1,176 @@
+﻿@using ComputerRepairManagement.Models.Database
+@using System.Globalization
+@model HoaDon
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Lập hóa đơn";
+
+    var baoGia = (BaoGia)ViewBag.BaoGia;
+
+    var cultureVN =
+        CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<h2 class="mb-4">Lập hóa đơn sửa chữa</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h5 class="mb-3">Thông tin khách hàng</h5>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+                <strong>Mã phiếu:</strong>
+                @Model.PhieuSuaChua.MaPhieu
+            </div>
+
+            <div class="col-md-6">
+                <strong>Khách hàng:</strong>
+                @Model.HoTenKhachHang
+            </div>
+
+            <div class="col-md-6">
+                <strong>Số điện thoại:</strong>
+                @Model.SoDienThoai
+            </div>
+
+            <div class="col-md-6">
+                <strong>Thiết bị:</strong>
+                @Model.TenThietBi
+            </div>
+
+            <div class="col-12">
+                <strong>Trạng thái:</strong>
+
+                <span class="badge bg-success">
+                    Đã hoàn thành
+                </span>
+            </div>
+
+        </div>
+
+        <hr />
+
+        <h5 class="mb-3">Chi phí sửa chữa thực tế</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Hạng mục</th>
+                        <th>Số lượng</th>
+                        <th>Đơn giá</th>
+                        <th>Thành tiền</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in baoGia.ChiTietBaoGia
+                        .Where(x => x.SoLuongThucTe > 0))
+                    {
+                        <tr>
+
+                            <td>@item.TenHangMuc</td>
+
+                            <td>@item.SoLuongThucTe</td>
+
+                            <td>
+                                @item.DonGia.ToString("N2", cultureVN) đ
+                            </td>
+
+                            <td>
+                                @((item.SoLuongThucTe * item.DonGia)
+                                    .ToString("N2", cultureVN)) đ
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="bg-light border rounded p-4 text-end mb-4">
+
+            <span class="text-muted">
+                Tổng tiền hóa đơn
+            </span>
+
+            <h3 class="text-primary mt-2">
+                @Model.TongTien.ToString("N2", cultureVN) đ
+            </h3>
+
+        </div>
+
+        <div class="alert alert-info">
+
+            Khách hàng thanh toán trực tiếp tại cửa hàng.
+            Chỉ lập hóa đơn sau khi đã nhận đủ tiền
+            và bàn giao thiết bị.
+
+        </div>
+
+        <form asp-action="LapHoaDon"
+              method="post"
+              onsubmit="return confirm('Xác nhận lập hóa đơn và trả máy cho khách hàng?');">
+
+            <input type="hidden"
+                   name="phieuSuaChuaId"
+                   value="@Model.PhieuSuaChuaId" />
+
+            <div class="form-check mb-4">
+
+                <input type="checkbox"
+                       class="form-check-input"
+                       id="daNhanTien"
+                       name="daNhanTien"
+                       value="true"
+                       required />
+
+                <label class="form-check-label"
+                       for="daNhanTien">
+
+                    Tôi xác nhận đã nhận đủ tiền
+                    và bàn giao thiết bị cho khách hàng.
+
+                </label>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-success">
+
+                Lập và lưu hóa đơn
+
+            </button>
+
+            <a asp-controller="PhieuSuaChuas"
+               asp-action="Index"
+               class="btn btn-secondary">
+
+                Quay lại
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>

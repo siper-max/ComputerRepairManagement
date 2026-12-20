@@ -1,54 +1,298 @@
 ﻿@{
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+
     ViewData["Title"] = "Trang chủ";
 }
 
-<div class="container mt-5">
-    <div class="text-center mb-5">
-        <h1 class="display-5 fw-bold">
-            HỆ THỐNG QUẢN LÝ SỬA CHỮA MÁY TÍNH
+<!-- GIỚI THIỆU -->
+
+<section class="bg-white border rounded p-4 p-md-5 mb-4">
+
+    <div class="text-center">
+
+        <h1 class="fw-bold mb-3">
+
+            DỊCH VỤ SỬA CHỮA MÁY TÍNH
+
         </h1>
 
-        <p class="lead text-muted">
-            Quản lý tiếp nhận, kiểm tra và sửa chữa
-            máy tính một cách nhanh chóng.
+        <p class="lead text-muted mb-4">
+
+            Tiếp nhận, kiểm tra, sửa chữa và thay thế
+            linh kiện máy tính.
+
         </p>
+
+        <p class="text-muted">
+
+            Khách hàng có thể theo dõi tiến độ sửa chữa
+            trực tuyến bằng mã phiếu và số điện thoại.
+
+        </p>
+
+        <a asp-controller="TraCuu"
+           asp-action="Index"
+           class="btn btn-primary">
+
+            Tra cứu sửa chữa
+
+        </a>
+
+        <a href="#dichvu"
+           class="btn btn-outline-secondary">
+
+            Xem dịch vụ
+
+        </a>
+
     </div>
 
-    <div class="row g-4">
+</section>
+
+<!-- DỊCH VỤ -->
+
+<section id="dichvu" class="mb-5">
+
+    <h2 class="text-center mb-4">
+
+        Dịch vụ sửa chữa
+
+    </h2>
+
+    <div class="row g-3">
+
         <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4>Quản lý khách hàng</h4>
-                    <p>Lưu trữ thông tin khách hàng.</p>
-                    <a href="#" class="btn btn-primary">
-                        Xem chi tiết
-                    </a>
+
+            <div class="card h-100">
+
+                <div class="card-body text-center p-4">
+
+                    <h4 class="mb-3">
+
+                        Sửa chữa laptop
+
+                    </h4>
+
+                    <p class="text-muted mb-0">
+
+                        Kiểm tra và khắc phục các lỗi
+                        phần cứng, phần mềm trên laptop.
+
+                    </p>
+
                 </div>
+
             </div>
+
         </div>
 
         <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4>Tiếp nhận máy tính</h4>
-                    <p>Ghi nhận thiết bị cần sửa chữa.</p>
-                    <a href="#" class="btn btn-success">
-                        Tiếp nhận
-                    </a>
+
+            <div class="card h-100">
+
+                <div class="card-body text-center p-4">
+
+                    <h4 class="mb-3">
+
+                        Sửa chữa máy tính bàn
+
+                    </h4>
+
+                    <p class="text-muted mb-0">
+
+                        Kiểm tra, chẩn đoán và sửa chữa
+                        các lỗi trên máy tính để bàn.
+
+                    </p>
+
                 </div>
+
             </div>
+
         </div>
 
         <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4>Quản lý sửa chữa</h4>
-                    <p>Theo dõi tiến độ sửa chữa.</p>
-                    <a href="#" class="btn btn-warning">
-                        Xem phiếu sửa chữa
-                    </a>
+
+            <div class="card h-100">
+
+                <div class="card-body text-center p-4">
+
+                    <h4 class="mb-3">
+
+                        Thay thế linh kiện
+
+                    </h4>
+
+                    <p class="text-muted mb-0">
+
+                        Thay thế và nâng cấp RAM, SSD,
+                        ổ cứng, bàn phím và các linh kiện khác.
+
+                    </p>
+
                 </div>
+
             </div>
+
         </div>
+
     </div>
-</div>
+
+</section>
+
+<!-- QUY TRÌNH SỬA CHỮA -->
+
+<section class="mb-5">
+
+    <h2 class="text-center mb-4">
+
+        Quy trình sửa chữa
+
+    </h2>
+
+    <div class="row g-3">
+
+        <div class="col-6 col-md-3">
+
+            <div class="bg-white border rounded
+                text-center p-3 h-100">
+
+                <h5 class="mb-2">
+
+                    1. Tiếp nhận
+
+                </h5>
+
+                <p class="text-muted small mb-0">
+
+                    Tiếp nhận khách hàng và thiết bị.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-md-3">
+
+            <div class="bg-white border rounded
+                text-center p-3 h-100">
+
+                <h5 class="mb-2">
+
+                    2. Kiểm tra
+
+                </h5>
+
+                <p class="text-muted small mb-0">
+
+                    Kiểm tra thiết bị và lập báo giá.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-md-3">
+
+            <div class="bg-white border rounded
+                text-center p-3 h-100">
+
+                <h5 class="mb-2">
+
+                    3. Sửa chữa
+
+                </h5>
+
+                <p class="text-muted small mb-0">
+
+                    Sửa chữa sau khi khách hàng đồng ý.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-md-3">
+
+            <div class="bg-white border rounded
+                text-center p-3 h-100">
+
+                <h5 class="mb-2">
+
+                    4. Trả máy
+
+                </h5>
+
+                <p class="text-muted small mb-0">
+
+                    Thanh toán, lập hóa đơn và trả thiết bị.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- TRA CỨU -->
+
+<section class="bg-white border rounded
+    text-center p-4 mb-4">
+
+    <h3 class="mb-3">
+
+        Tra cứu tiến độ sửa chữa
+
+    </h3>
+
+    <p class="text-muted">
+
+        Nhập mã phiếu sửa chữa và số điện thoại
+        để kiểm tra tình trạng thiết bị của bạn.
+
+    </p>
+
+    <a asp-controller="TraCuu"
+       asp-action="Index"
+       class="btn btn-primary">
+
+        Tra cứu ngay
+
+    </a>
+
+</section>
+
+<!-- LIÊN HỆ -->
+
+<section id="lienhe"
+         class="bg-white border rounded p-4 mb-4">
+
+    <h3 class="mb-3">
+
+        Liên hệ
+
+    </h3>
+
+    <p>
+
+        Khách hàng có nhu cầu sửa chữa có thể
+        mang thiết bị đến cửa hàng để được tiếp nhận
+        và kiểm tra.
+
+    </p>
+
+    <p class="mb-0">
+
+        Nếu thiết bị đang được sửa chữa, vui lòng
+        cung cấp mã phiếu khi liên hệ để nhân viên
+        hỗ trợ nhanh chóng hơn.
+
+    </p>
+
+</section>

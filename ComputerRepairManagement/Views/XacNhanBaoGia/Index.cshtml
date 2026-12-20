@@ -1,0 +1,365 @@
+﻿@using ComputerRepairManagement.Models.Database
+@using System.Globalization
+@model BaoGia
+
+@{
+    Layout = null;
+
+    var cultureVN =
+        CultureInfo.GetCultureInfo("vi-VN");
+
+    decimal tongTien = Model.ChiTietBaoGia
+        .Sum(x => x.SoLuong * x.DonGia);
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <meta name="referrer"
+          content="no-referrer" />
+
+    <title>Xác nhận báo giá - ComputerRepair</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+</head>
+
+<body class="bg-light">
+
+    <header class="bg-dark text-white py-3">
+
+        <div class="container d-flex
+            justify-content-between
+            align-items-center flex-wrap gap-3">
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="text-white text-decoration-none">
+
+                <h4 class="mb-0">ComputerRepair</h4>
+
+            </a>
+
+            <div class="d-flex gap-3">
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="text-white text-decoration-none">
+
+                    Trang chủ
+
+                </a>
+
+                <a asp-controller="TraCuu"
+                   asp-action="Index"
+                   class="text-white text-decoration-none">
+
+                    Tra cứu
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <main class="container py-5"
+          style="max-width: 850px;">
+
+        <div class="text-center mb-4">
+
+            <h2>
+                Xác nhận báo giá sửa chữa
+            </h2>
+
+            <p class="text-muted">
+
+                Quý khách vui lòng kiểm tra nội dung
+                và chi phí trước khi xác nhận.
+
+            </p>
+
+        </div>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <strong>Mã báo giá:</strong>
+                        @Model.MaBaoGia
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <strong>Mã phiếu:</strong>
+                        @Model.PhieuSuaChua.MaPhieu
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <strong>Thiết bị:</strong>
+                        @Model.PhieuSuaChua.ThietBi.TenThietBi
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <strong>Hạn xác nhận:</strong>
+
+                        @(Model.HanXacNhan?.AddHours(7)
+                            .ToString("dd/MM/yyyy HH:mm"))
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <strong>Phương án sửa chữa:</strong>
+
+                        <p class="mt-2"
+                           style="white-space: pre-wrap;">@Model.NoiDung</p>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+
+                    <strong>Trạng thái báo giá:</strong>
+
+                    <span class="badge bg-warning text-dark">
+
+                        @Model.TrangThai
+
+                    </span>
+
+                </div>
+
+                <hr />
+
+                <h5 class="mb-3">Chi tiết chi phí</h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Hạng mục</th>
+                                <th>SL</th>
+                                <th>Đơn giá</th>
+                                <th>Thành tiền</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.ChiTietBaoGia)
+                            {
+                                <tr>
+
+                                    <td>@item.TenHangMuc</td>
+
+                                    <td>@item.SoLuong</td>
+
+                                    <td>
+                                        @item.DonGia.ToString("N2", cultureVN) đ
+                                    </td>
+
+                                    <td>
+                                        @((item.SoLuong * item.DonGia)
+                                            .ToString("N2", cultureVN)) đ
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="bg-light rounded p-3 text-end">
+
+                    <span class="text-muted">
+                        Tổng chi phí dự kiến
+                    </span>
+
+                    <h3 class="text-primary mt-2">
+
+                        @tongTien.ToString("N2", cultureVN) đ
+
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-body p-4">
+
+                <h5 class="mb-3">
+                    Phản hồi của quý khách
+                </h5>
+
+                <form asp-controller="XacNhanBaoGia"
+                      asp-action="XacNhan"
+                      method="post"
+                      id="formXacNhan">
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.Id" />
+
+                    <input type="hidden"
+                           name="token"
+                           value="@ViewBag.Token" />
+
+                    <div class="mb-3">
+
+                        <label for="phanHoi" class="form-label">
+                            Phản hồi của khách hàng
+                        </label>
+
+                        <textarea name="phanHoi"
+                                  id="phanHoi"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="450"
+                                  placeholder="Nhập phản hồi của quý khách..."></textarea>
+
+                        <div class="form-text">
+
+                            Nếu từ chối báo giá, vui lòng nhập lý do
+                            để cửa hàng có thể hỗ trợ bạn.
+
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-info">
+
+                        Khi đồng ý, quý khách xác nhận
+                        phương án và chi phí dự kiến
+                        được trình bày trong báo giá này.
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-3">
+
+                        <button type="submit"
+                                name="quyetDinh"
+                                value="Đồng ý"
+                                class="btn btn-success">
+
+                            Đồng ý sửa chữa
+
+                        </button>
+
+                        <button type="submit"
+                                name="quyetDinh"
+                                value="Từ chối"
+                                class="btn btn-outline-danger">
+
+                            Từ chối báo giá
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-center
+            flex-wrap gap-2 mt-4">
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                Về trang chủ
+
+            </a>
+
+            <a asp-controller="TraCuu"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+
+                Về trang tra cứu
+
+            </a>
+
+        </div>
+
+    </main>
+
+    <script>
+
+            document.getElementById("formXacNhan")
+                .addEventListener("submit", function (e) {
+
+                    const quyetDinh =
+                        e.submitter?.value;
+
+                    const phanHoi =
+                        document.getElementById("phanHoi")
+                            .value.trim();
+
+                    if (quyetDinh === "Từ chối" &&
+                        phanHoi === "") {
+
+                        e.preventDefault();
+
+                        alert("Vui lòng nhập lý do từ chối.");
+
+                        return;
+                    }
+
+                    const message =
+                        quyetDinh === "Đồng ý"
+                            ? "Bạn có đồng ý với báo giá này không?"
+                            : "Bạn có chắc muốn từ chối báo giá?";
+
+                    if (!confirm(message)) {
+
+                        e.preventDefault();
+
+                    }
+
+                });
+
+    </script>
+
+</body>
+
+</html>
